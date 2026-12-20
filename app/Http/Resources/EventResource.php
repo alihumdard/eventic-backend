@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
+
+class EventResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        $categories = $this->whenLoaded('ticketCategories');
+
+        return [
+            'id' => $this->id,
+            'slug' => $this->slug,
+            'title' => $this->title(),
+            'title_fr' => $this->title_fr,
+            'title_en' => $this->title_en,
+            'description' => app()->getLocale() === 'en' && $this->description_en ? $this->description_en : $this->description_fr,
+            'category' => $this->category,
+            'venue_name' => $this->venue_name,
+            'venue_address' => $this->venue_address,
+            'city' => $this->city,
+            'starts_at' => $this->starts_at?->toIso8601String(),
+            'ends_at' => $this->ends_at?->toIso8601String(),
+            'poster_url' => $this->poster_path ? Storage::disk('public')->url($this->poster_path) : null,
+            'status' => $this->status,
+            'is_featured' => $this->is_featured,
+            'is_on_sale' => $this->isOnSale(),
+            'max_tickets_per_order' => $this->max_tickets_per_order,
+            'price_from' => $this->whenLoaded('ticketCategories', fn () => $this->ticketCategories->where('is_active', true)->min('price')),
+            'currency' => config('eventic.currency'),
+            'organizer' => $this->whenLoaded('organizer', fn () => [
+                'name' => $this->organizer->name,
+                'slug' => $this->organizer->slug,
+            ]),
+            'ticket_categories' => $this->whenLoaded('ticketCategories', fn () => $this->ticketCategories
+                ->where('is_active', true)
+                ->values()
+                ->map(fn ($c) => [
+                    'id' => $c->id,
+                    'name' => $c->name,
+                    'description' => $c->description,
+                    'price' => $c->price,
+                    'remaining' => $c->remaining(),
+                    'sold_out' => $c->remaining() === 0,
+                ])),
+        ];
+    }
+}
