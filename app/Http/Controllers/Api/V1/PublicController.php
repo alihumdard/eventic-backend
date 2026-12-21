@@ -15,6 +15,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 
 class PublicController extends Controller
 {
@@ -76,8 +77,10 @@ class PublicController extends Controller
             // Only real, approved testimonials (section 13).
             'testimonials' => Testimonial::where('is_approved', true)->orderBy('sort_order')->get()->map(fn ($t) => [
                 'author_name' => $t->author_name,
-                'author_role' => $t->author_role,
+                'author_role' => app()->getLocale() === 'en' && $t->author_role_en ? $t->author_role_en : $t->author_role,
                 'quote' => app()->getLocale() === 'en' && $t->quote_en ? $t->quote_en : $t->quote_fr,
+                'rating' => $t->rating,
+                'photo_url' => $t->photo_path ? Storage::disk('public')->url($t->photo_path) : null,
             ]),
             'partners' => Partner::orderBy('sort_order')->get(['name', 'logo_path', 'url']),
         ]);
