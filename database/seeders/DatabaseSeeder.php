@@ -83,6 +83,31 @@ class DatabaseSeeder extends Seeder
                 [['Normal', 3000, 5000, 'N-'], ['VIP', 15000, 300, 'VIP-']]],
         ];
 
+        // Event page sections (screen 24). No invented artists or speakers: organizers add their own.
+        $highlights = [
+            'concert' => ['live_music', 'artists', 'stage_sound', 'food', 'vip'],
+            'festival' => ['live_music', 'artists', 'food', 'family', 'security'],
+            'conference' => ['speakers', 'networking', 'workshops', 'seating', 'parking'],
+            'comedy' => ['artists', 'stage_sound', 'seating', 'food', 'vip'],
+            'theatre' => ['artists', 'seating', 'stage_sound', 'family', 'parking'],
+            'sport' => ['family', 'food', 'security', 'parking', 'vip'],
+        ];
+        // How tickets work on EvenTIC: true for every event.
+        $faqs = [
+            ['question' => 'Comment vais-je recevoir mon billet ?', 'question_en' => 'How will I receive my ticket?',
+                'answer' => 'Après le paiement, votre billet avec QR code est envoyé par e-mail et reste disponible dans « Mes billets ».',
+                'answer_en' => 'After payment, your ticket with its QR code is sent by email and stays available in "My tickets".'],
+            ['question' => 'Quels moyens de paiement sont acceptés ?', 'question_en' => 'Which payment methods are accepted?',
+                'answer' => 'Wave, Airtel Money, NITA et AMANA. Tous les prix sont en FCFA.',
+                'answer_en' => 'Wave, Airtel Money, NITA and AMANA. All prices are in FCFA.'],
+            ['question' => 'Puis-je acheter mon billet sur place ?', 'question_en' => 'Can I buy my ticket on site?',
+                'answer' => 'Oui, au guichet le jour de l\'événement, dans la limite des places disponibles.',
+                'answer_en' => 'Yes, at the box office on the day of the event, while tickets remain.'],
+            ['question' => 'Que faire si je perds mon billet ?', 'question_en' => 'What if I lose my ticket?',
+                'answer' => 'Connectez-vous à votre compte et affichez-le à nouveau depuis « Mes billets ». Chaque QR code n\'est valable qu\'une seule fois.',
+                'answer_en' => 'Log in to your account and open it again from "My tickets". Each QR code can be used only once.'],
+        ];
+
         foreach ($events as [$fr, $en, $category, $venue, $inDays, $featured, $categories]) {
             $event = Event::create([
                 'organizer_id' => $organizer->id,
@@ -101,6 +126,10 @@ class DatabaseSeeder extends Seeder
                 'visibility' => 'public',
                 'is_featured' => $featured,
                 'published_at' => now(),
+                'settings' => [
+                    'highlights' => $highlights[$category] ?? [],
+                    'faqs' => $faqs,
+                ],
             ]);
 
             foreach ($categories as $i => [$name, $price, $quota, $prefix]) {
@@ -113,6 +142,19 @@ class DatabaseSeeder extends Seeder
             StaffAssignment::create(['user_id' => $boxOffice->id, 'event_id' => $event->id, 'type' => 'box_office']);
             StaffAssignment::create(['user_id' => $gate->id, 'event_id' => $event->id, 'type' => 'gate']);
         }
+
+        // Sample lineup and photo for the first concert, so the event page shows every section in development.
+        // The names are marked as examples: real organizers enter their own artists (screen 24).
+        // Pictures: storage/app/public/demo (copies of frontend/public/images/demo).
+        $concert = Event::where('slug', 'concert-live-nuit-de-lafrobeat')->first();
+        $concert->update(['settings' => array_merge($concert->settings, [
+            'gallery' => ['demo/gallery/concert-crowd.jpg'],
+            'speakers' => [
+                ['name' => 'DJ Kemo', 'role' => 'Hip-Hop / Rap · exemple', 'role_en' => 'Hip-Hop / Rap · sample', 'photo_path' => 'demo/artists/artist-1.jpg'],
+                ['name' => 'Aïcha B.', 'role' => 'Afrobeat / Urbain · exemple', 'role_en' => 'Afrobeat / Urban · sample', 'photo_path' => 'demo/artists/artist-2.jpg'],
+                ['name' => 'MC Rayan', 'role' => 'Rap / Trap · exemple', 'role_en' => 'Rap / Trap · sample', 'photo_path' => 'demo/artists/artist-3.jpg'],
+            ],
+        ])]);
 
         // ---- CMS pages ---------------------------------------------------
         Page::create([

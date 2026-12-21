@@ -18,4 +18,7 @@ return [
     'qr_secret' => env('EVENTIC_QR_SECRET'),
 
     'payment_providers' => ['wave', 'airtel', 'nita', 'amana'],
+
+    // Highlights an organizer can tick for the event page (labels live in the frontend messages).
+    'event_highlights' => ['live_music', 'artists', 'stage_sound', 'food', 'vip', 'speakers', 'networking', 'workshops', 'family', 'parking', 'security', 'seating'],
 ];

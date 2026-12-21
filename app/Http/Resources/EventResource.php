@@ -36,6 +36,8 @@ class EventResource extends JsonResource
                 'name' => $this->organizer->name,
                 'slug' => $this->organizer->slug,
             ]),
+            // Optional page sections the organizer fills in (screen 24). Only real data: empty sections are hidden.
+            'details' => $this->details(),
             'ticket_categories' => $this->whenLoaded('ticketCategories', fn () => $this->ticketCategories
                 ->where('is_active', true)
                 ->values()
@@ -47,6 +49,29 @@ class EventResource extends JsonResource
                     'remaining' => $c->remaining(),
                     'sold_out' => $c->remaining() === 0,
                 ])),
+        ];
+    }
+
+    /** settings.highlights / video_url / speakers / faqs, localized and with public photo URLs. */
+    private function details(): array
+    {
+        $s = $this->settings ?? [];
+        $en = app()->getLocale() === 'en';
+        $pick = fn (array $row, string $key) => $en && ! empty($row[$key.'_en']) ? $row[$key.'_en'] : ($row[$key] ?? null);
+
+        return [
+            'highlights' => array_values(array_intersect($s['highlights'] ?? [], config('eventic.event_highlights'))),
+            'video_url' => $s['video_url'] ?? null,
+            'gallery' => collect($s['gallery'] ?? [])->filter()->map(fn ($path) => Storage::disk('public')->url($path))->values(),
+            'speakers' => collect($s['speakers'] ?? [])->map(fn ($p) => [
+                'name' => $p['name'] ?? '',
+                'role' => $pick($p, 'role'),
+                'photo_url' => ! empty($p['photo_path']) ? Storage::disk('public')->url($p['photo_path']) : null,
+            ])->filter(fn ($p) => $p['name'] !== '')->values(),
+            'faqs' => collect($s['faqs'] ?? [])->map(fn ($f) => [
+                'question' => $pick($f, 'question'),
+                'answer' => $pick($f, 'answer'),
+            ])->filter(fn ($f) => $f['question'] && $f['answer'])->values(),
         ];
     }
 }
