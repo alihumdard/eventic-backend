@@ -68,6 +68,19 @@ class DatabaseSeeder extends Seeder
                 [['Normal', 2500, 600, 'N-'], ['VIP', 7500, 120, 'VIP-']]],
             ['Match de gala : Niamey vs Zinder', 'Gala match: Niamey vs Zinder', 'sport', 'Stade Général Seyni Kountché', 27, true,
                 [['Tribune', 1000, 3000, 'T-'], ['Tribune d\'honneur', 5000, 300, 'TH-']]],
+            // Later dates, so the home page keeps the four above; they fill the events list (screen 02).
+            ['Festival des Arts du Sahel', 'Sahel Arts Festival', 'festival', 'Parc des expositions de Niamey', 33, false,
+                [['Pass jour', 2000, 1500, 'J-'], ['Pass 3 jours', 5000, 500, 'P3-']]],
+            ['Théâtre : Les Contes du Fleuve', 'Theatre: Tales of the River', 'theatre', 'Centre Culturel Oumarou Ganda', 38, false,
+                [['Normal', 1500, 300, 'N-'], ['Premium', 4000, 60, 'P-']]],
+            ['Concert acoustique au bord du fleuve', 'Acoustic concert by the river', 'concert', 'Jardin du Musée National Boubou Hama', 41, false,
+                [['Normal', 2500, 250, 'N-'], ['VIP', 8000, 40, 'VIP-']]],
+            ['Salon de l\'Entrepreneuriat Jeunes', 'Young Entrepreneurs Fair', 'conference', 'Palais des Congrès de Niamey', 45, false,
+                [['Visiteur', 1000, 800, 'V-'], ['Atelier', 5000, 120, 'A-']]],
+            ['Tournoi de lutte traditionnelle', 'Traditional wrestling tournament', 'sport', 'Arène de lutte de Niamey', 49, false,
+                [['Tribune', 500, 4000, 'T-'], ['Tribune VIP', 3000, 200, 'TV-']]],
+            ['Festival des Musiques Urbaines', 'Urban Music Festival', 'festival', 'Stade Général Seyni Kountché', 56, false,
+                [['Normal', 3000, 5000, 'N-'], ['VIP', 15000, 300, 'VIP-']]],
         ];
 
         foreach ($events as [$fr, $en, $category, $venue, $inDays, $featured, $categories]) {

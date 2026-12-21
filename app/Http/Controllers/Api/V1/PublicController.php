@@ -20,32 +20,58 @@ use Illuminate\Support\Facades\Storage;
 class PublicController extends Controller
 {
     /** GET /events?q=&category=&city=&date=today|week|month&sort=date|price */
+    /**
+     * Public event list (screen 02): search, categories, city, date range, max price, sort and paging.
+     * meta.facets gives the per-category counts and the highest price, for the filter sidebar.
+     */
     public function events(Request $request): AnonymousResourceCollection
     {
         $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
-            'category' => ['nullable', 'string', 'max:30'],
+            'category' => ['nullable', 'string', 'max:200'], // one or several, comma separated
             'city' => ['nullable', 'string', 'max:60'],
-            'date' => ['nullable', 'in:today,week,month'],
+            'date' => ['nullable', 'in:today,week,weekend,month'],
+            'max_price' => ['nullable', 'integer', 'min:0'],
+            'sort' => ['nullable', 'in:date,price_asc,price_desc'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:48'],
         ]);
 
-        $events = Event::listed()
-            ->with(['ticketCategories', 'organizer'])
+        $minPrice = '(select min(price) from ticket_categories where ticket_categories.event_id = events.id and is_active = 1)';
+        $categories = array_filter(explode(',', (string) $request->category));
+
+        // Everything except the category filter, so the sidebar counts stay meaningful while categories are ticked.
+        $base = Event::listed()
             ->when($request->q, fn ($q, $term) => $q->where(fn ($w) => $w
                 ->where('title_fr', 'like', "%{$term}%")
                 ->orWhere('title_en', 'like', "%{$term}%")
                 ->orWhere('venue_name', 'like', "%{$term}%")))
-            ->when($request->category, fn ($q, $c) => $q->where('category', $c))
             ->when($request->city, fn ($q, $c) => $q->where('city', $c))
-            ->when($request->date, fn ($q, $d) => $q->whereBetween('starts_at', [
-                now()->startOfDay(),
-                match ($d) { 'today' => now()->endOfDay(), 'week' => now()->endOfWeek(), 'month' => now()->endOfMonth() },
-            ]))
-            ->orderBy('starts_at')
-            ->paginate($request->integer('per_page', 12));
+            ->when($request->date, fn ($q, $d) => $q->whereBetween('starts_at', match ($d) {
+                'today' => [now()->startOfDay(), now()->endOfDay()],
+                'week' => [now()->startOfDay(), now()->endOfWeek()],
+                'weekend' => [now()->endOfWeek()->subDays(1)->startOfDay(), now()->endOfWeek()],
+                'month' => [now()->startOfDay(), now()->endOfMonth()],
+            }))
+            ->when($request->filled('max_price'), fn ($q) => $q->whereRaw("{$minPrice} <= ?", [$request->integer('max_price')]));
 
-        return EventResource::collection($events);
+        $facets = [
+            'cities' => Event::listed()->distinct()->orderBy('city')->pluck('city'),
+            'categories' => (clone $base)->selectRaw('category, count(*) as total')->groupBy('category')->pluck('total', 'category'),
+            'max_price' => (int) Event::listed()->join('ticket_categories', 'ticket_categories.event_id', '=', 'events.id')
+                ->where('ticket_categories.is_active', true)->max('ticket_categories.price'),
+        ];
+
+        $query = (clone $base)->with(['ticketCategories', 'organizer'])
+            ->when($categories, fn ($q) => $q->whereIn('category', $categories));
+
+        match ($request->input('sort', 'date')) {
+            'price_asc' => $query->orderByRaw("{$minPrice} asc"),
+            'price_desc' => $query->orderByRaw("{$minPrice} desc"),
+            default => $query->orderBy('starts_at'),
+        };
+
+        return EventResource::collection($query->paginate($request->integer('per_page', 9))->withQueryString())
+            ->additional(['meta' => ['facets' => $facets]]);
     }
 
     public function event(Event $event): EventResource
