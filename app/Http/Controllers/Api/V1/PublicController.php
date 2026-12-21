@@ -62,6 +62,8 @@ class PublicController extends Controller
                 Event::listed()->with(['ticketCategories', 'organizer'])->orderBy('starts_at')->limit(8)->get()
             ),
             'categories' => Event::listed()->selectRaw('category, count(*) as total')->groupBy('category')->pluck('total', 'category'),
+            // Cities that have listed events, for the home search bar.
+            'cities' => Event::listed()->distinct()->orderBy('city')->pluck('city'),
             // Only real, approved testimonials (section 13).
             'testimonials' => Testimonial::where('is_approved', true)->orderBy('sort_order')->get()->map(fn ($t) => [
                 'author_name' => $t->author_name,
