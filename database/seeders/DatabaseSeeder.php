@@ -58,13 +58,14 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // ---- Events (Niamey, prices in FCFA) -----------------------------
+        // Ordered like the home design: concert, conference, comedy, sport (days from today).
         $events = [
-            ['Festival des Musiques du Sahel', 'Sahel Music Festival', 'festival', 'Palais du 29 Juillet', 20, true,
-                [['Normal', 5000, 800, 'N-'], ['VIP', 15000, 150, 'VIP-']]],
             ['Concert Live : Nuit de l\'Afrobeat', 'Live Concert: Afrobeat Night', 'concert', 'Centre Culturel Franco-Nigérien', 12, true,
                 [['Normal', 3000, 500, 'N-'], ['VIP', 10000, 100, 'VIP-']]],
-            ['Forum Tech Niger 2027', 'Niger Tech Forum 2027', 'conference', 'Centre International de Conférences Mahatma Gandhi', 35, false,
+            ['Forum Tech Niger 2027', 'Niger Tech Forum 2027', 'conference', 'Centre International de Conférences Mahatma Gandhi', 16, true,
                 [['Standard', 2000, 400, 'S-'], ['Premium', 7500, 80, 'P-']]],
+            ['Soirée Stand-up : Rire à Niamey', 'Stand-up Night: Laugh in Niamey', 'comedy', 'Palais du 29 Juillet', 20, true,
+                [['Normal', 2500, 600, 'N-'], ['VIP', 7500, 120, 'VIP-']]],
             ['Match de gala : Niamey vs Zinder', 'Gala match: Niamey vs Zinder', 'sport', 'Stade Général Seyni Kountché', 27, true,
                 [['Tribune', 1000, 3000, 'T-'], ['Tribune d\'honneur', 5000, 300, 'TH-']]],
         ];
