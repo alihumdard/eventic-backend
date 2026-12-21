@@ -6,12 +6,15 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\EventResource;
 use App\Models\ContactMessage;
 use App\Models\Event;
+use App\Models\Organizer;
 use App\Models\Page;
 use App\Models\Partner;
 use App\Models\Testimonial;
+use App\Models\Ticket;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Cache;
 
 class PublicController extends Controller
 {
@@ -64,6 +67,12 @@ class PublicController extends Controller
             'categories' => Event::listed()->selectRaw('category, count(*) as total')->groupBy('category')->pluck('total', 'category'),
             // Cities that have listed events, for the home search bar.
             'cities' => Event::listed()->distinct()->orderBy('city')->pluck('city'),
+            // Real platform figures for the home stats band (no invented numbers, section 13). Cached 10 minutes.
+            'stats' => Cache::remember('home:stats', 600, fn () => [
+                'events' => Event::where('status', 'published')->count(),
+                'tickets_sold' => Ticket::whereIn('status', ['valid', 'used'])->count(),
+                'organizers' => Organizer::where('status', 'verified')->count(),
+            ]),
             // Only real, approved testimonials (section 13).
             'testimonials' => Testimonial::where('is_approved', true)->orderBy('sort_order')->get()->map(fn ($t) => [
                 'author_name' => $t->author_name,
