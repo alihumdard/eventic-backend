@@ -195,6 +195,7 @@ return [
         'email' => 'email address',
         'organization_name' => 'organization name',
         'account_type' => 'account type',
+        'terms' => 'terms of service',
     ],
 
 ];

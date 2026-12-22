@@ -163,6 +163,7 @@ return [
         'phone' => 'téléphone',
         'organization_name' => 'nom de l\'organisation',
         'account_type' => 'type de compte',
+        'terms' => 'conditions d\'utilisation',
         'subject' => 'objet',
         'message' => 'message',
         'token' => 'jeton',

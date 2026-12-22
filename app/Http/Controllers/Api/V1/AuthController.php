@@ -33,6 +33,7 @@ class AuthController extends Controller
             'account_type' => ['required', Rule::in(['buyer', 'organizer'])],
             'organization_name' => ['required_if:account_type,organizer', 'nullable', 'string', 'max:150'],
             'locale' => ['nullable', Rule::in(config('eventic.locales'))],
+            'terms' => ['accepted'],
         ]);
 
         $user = DB::transaction(function () use ($data) {
