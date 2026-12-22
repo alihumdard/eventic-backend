@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\OrganizerDashboardController;
 use App\Http\Controllers\Api\V1\PublicController;
 use Illuminate\Support\Facades\Route;
 
@@ -41,6 +42,7 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     Route::middleware('role:organizer')->prefix('organizer')->group(function () {
+        Route::get('dashboard', [OrganizerDashboardController::class, 'show']);
         // Week 2: events + categories CRUD; Week 4: orders, attendees, reports, payouts, staff
     });
 
