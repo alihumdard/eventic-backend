@@ -25,6 +25,7 @@ Route::get('events', [PublicController::class, 'events']);
 Route::get('events/{event:slug}', [PublicController::class, 'event']);
 Route::get('pages/{page:slug}', [PublicController::class, 'page']);
 Route::get('home', [PublicController::class, 'home']);
+Route::get('how-it-works', [PublicController::class, 'howItWorks']);
 Route::post('contact', [PublicController::class, 'contact'])->middleware('throttle:5,1,contact');
 
 // Week 2-3: POST reservations, POST orders, POST orders/{ref}/pay

@@ -9,6 +9,7 @@ use App\Models\Event;
 use App\Models\Organizer;
 use App\Models\Page;
 use App\Models\Partner;
+use App\Models\Setting;
 use App\Models\Testimonial;
 use App\Models\Ticket;
 use Illuminate\Http\JsonResponse;
@@ -121,6 +122,34 @@ class PublicController extends Controller
             'slug' => $page->slug,
             'title' => $en && $page->title_en ? $page->title_en : $page->title_fr,
             'body' => $en && $page->body_en ? $page->body_en : $page->body_fr,
+        ]);
+    }
+
+    /**
+     * GET /how-it-works: the "Watch it in action" videos, set by the super admin in settings.
+     * how_it_works.video_url: main video (YouTube, Vimeo or an .mp4 URL).
+     * how_it_works.clips: JSON list of {title_fr, title_en, text_fr, text_en, duration, url}.
+     * With no video set, video is null and the page hides the section.
+     */
+    public function howItWorks(): JsonResponse
+    {
+        $en = app()->getLocale() === 'en';
+        $pick = fn (array $c, string $field) => ($en && ! empty($c[$field.'_en'])) ? $c[$field.'_en'] : ($c[$field.'_fr'] ?? '');
+
+        $clips = json_decode((string) Setting::get('how_it_works.clips', '[]'), true);
+        $clips = collect(is_array($clips) ? $clips : [])
+            ->filter(fn ($c) => is_array($c) && ! empty($c['url']) && ! empty($c['title_fr']))
+            ->map(fn (array $c) => [
+                'title' => $pick($c, 'title'),
+                'text' => $pick($c, 'text'),
+                'duration' => $c['duration'] ?? null,
+                'url' => $c['url'],
+            ])
+            ->values();
+
+        return response()->json([
+            'video_url' => Setting::get('how_it_works.video_url') ?: null,
+            'clips' => $clips,
         ]);
     }
 
