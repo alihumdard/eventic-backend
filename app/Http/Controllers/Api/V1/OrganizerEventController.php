@@ -420,6 +420,7 @@ class OrganizerEventController extends Controller
             'options' => collect(self::OPTIONS)->mapWithKeys(fn ($o) => [$o => (bool) ($s[$o] ?? false)]),
             'checklist' => $this->checklist($e),
             'organizer_verified' => $e->organizer?->isVerified() ?? false,
+            'commission_rate' => $e->organizer?->effectiveCommissionRate() ?? (float) config('eventic.commission_rate'),
         ];
     }
 }
