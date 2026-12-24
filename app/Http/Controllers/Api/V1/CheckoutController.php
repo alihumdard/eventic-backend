@@ -249,6 +249,8 @@ class CheckoutController extends Controller
                 ? (int) now()->diffInSeconds($o->reservation->expires_at, true) : 0,
             'paid_at' => $o->paid_at?->toIso8601String(),
             'payment' => $payment ? ['provider' => $payment->provider, 'reference' => $payment->reference] : null,
+            // Local/demo: payments are simulated, no money is taken (shown on the payment step).
+            'sandbox' => (bool) config('eventic.payments_sandbox'),
             'created_at' => $o->created_at->toIso8601String(),
             'tickets' => $paid ? $o->tickets->map(fn (Ticket $t) => [
                 'code' => $t->code,

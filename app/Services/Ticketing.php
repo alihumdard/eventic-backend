@@ -199,11 +199,11 @@ class Ticketing
     public function expireReservations(): int
     {
         $ids = Reservation::where('status', 'active')->where('expires_at', '<=', now())->pluck('id');
-        if ($ids->isEmpty()) {
-            return 0;
-        }
         Reservation::whereIn('id', $ids)->update(['status' => 'expired']);
-        Order::whereIn('reservation_id', $ids)->where('status', 'pending')->update(['status' => 'expired']);
+        // Pending orders whose hold is gone (expired, or released when the buyer changed the tickets).
+        Order::where('status', 'pending')->where('channel', 'online')
+            ->whereHas('reservation', fn ($q) => $q->whereIn('status', ['expired', 'released']))
+            ->update(['status' => 'expired']);
 
         return $ids->count();
     }
