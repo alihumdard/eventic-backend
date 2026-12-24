@@ -98,6 +98,8 @@ class OrganizerEventController extends Controller
             'speakers.*.name' => ['required', 'string', 'max:120'],
             'speakers.*.role' => ['nullable', 'string', 'max:120'],
             'speakers.*.role_en' => ['nullable', 'string', 'max:120'],
+            // A photo uploaded beforehand with POST /speaker-photo (only files of this event are accepted).
+            'speakers.*.photo_path' => ['nullable', 'string', 'max:255', 'regex:#^events/'.$event->id.'/speakers/[A-Za-z0-9._-]+$#'],
             'refund_policy' => ['sometimes', 'nullable', 'string', 'max:2000'],
             'options' => ['sometimes', 'array'],
             ...collect(self::OPTIONS)->mapWithKeys(fn ($o) => ["options.$o" => ['boolean']])->all(),
@@ -113,6 +115,24 @@ class OrganizerEventController extends Controller
         }
         foreach ($data['options'] ?? [] as $key => $value) {
             $settings[$key] = (bool) $value;
+        }
+
+        if (array_key_exists('speakers', $data)) {
+            $settings['speakers'] = collect($data['speakers'])->map(function ($p) {
+                $row = Arr::only($p, ['name', 'role', 'role_en']);
+                if (! empty($p['photo_path']) && Storage::disk('public')->exists($p['photo_path'])) {
+                    $row['photo_path'] = $p['photo_path'];
+                }
+
+                return $row;
+            })->values()->all();
+            // Photos no longer used by any speaker are deleted.
+            $used = collect($settings['speakers'])->pluck('photo_path')->filter()->all();
+            foreach (Storage::disk('public')->files("events/{$event->id}/speakers") as $file) {
+                if (! in_array($file, $used, true)) {
+                    Storage::disk('public')->delete($file);
+                }
+            }
         }
 
         $event->fill(Arr::except($data, ['video_url', 'highlights', 'faqs', 'speakers', 'refund_policy', 'options']));
@@ -197,6 +217,19 @@ class OrganizerEventController extends Controller
         }
 
         return response()->json(['data' => $this->full($event->fresh('ticketCategories'))]);
+    }
+
+    /**
+     * Step 3: a speaker or artist photo. The file is stored and its path returned; it is linked to
+     * a speaker when the speakers list is saved (PATCH with speakers.*.photo_path).
+     */
+    public function uploadSpeakerPhoto(Request $request, Event $event): JsonResponse
+    {
+        $this->authorizeEvent($request, $event);
+        $request->validate(['file' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:3072']]);
+        $path = $request->file('file')->store("events/{$event->id}/speakers", 'public');
+
+        return response()->json(['data' => ['path' => $path, 'url' => $this->url($path)]], 201);
     }
 
     /** Step 3: gallery photos, 10 max. */
@@ -415,7 +448,11 @@ class OrganizerEventController extends Controller
             'video_url' => $s['video_url'] ?? null,
             'highlights' => $s['highlights'] ?? [],
             'faqs' => $s['faqs'] ?? [],
-            'speakers' => collect($s['speakers'] ?? [])->map(fn ($p) => Arr::only($p, ['name', 'role', 'role_en']))->values(),
+            'speakers' => collect($s['speakers'] ?? [])->map(fn ($p) => [
+                ...Arr::only($p, ['name', 'role', 'role_en']),
+                'photo_path' => $p['photo_path'] ?? null,
+                'photo_url' => $this->url($p['photo_path'] ?? null),
+            ])->values(),
             'refund_policy' => $s['refund_policy'] ?? null,
             'options' => collect(self::OPTIONS)->mapWithKeys(fn ($o) => [$o => (bool) ($s[$o] ?? false)]),
             'checklist' => $this->checklist($e),
