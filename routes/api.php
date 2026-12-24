@@ -57,6 +57,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('events/{event:id}/gallery', [OrganizerEventController::class, 'addGallery'])->middleware('throttle:30,1,upload');
         Route::delete('events/{event:id}/gallery/{index}', [OrganizerEventController::class, 'removeGallery'])->whereNumber('index');
         Route::post('events/{event:id}/speaker-photo', [OrganizerEventController::class, 'uploadSpeakerPhoto'])->middleware('throttle:30,1,upload');
+        Route::post('events/{event:id}/duplicate', [OrganizerEventController::class, 'duplicate']);
         Route::post('events/{event:id}/publish', [OrganizerEventController::class, 'publish']);
         Route::post('events/{event:id}/unpublish', [OrganizerEventController::class, 'unpublish']);
         // Week 4: orders, attendees, reports, payouts, staff

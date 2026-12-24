@@ -8,6 +8,7 @@ return [
     'organizer_not_verified' => 'Your organizer account must be verified by the EvenTIC team before you can publish an event.',
     'event_incomplete' => 'Complete the missing information before publishing.',
     'event_published' => 'Your event is live.',
+    'copy' => 'copy',
     'event_not_deletable' => 'Only a draft with no orders can be deleted.',
     'quota_below_sold' => 'The quota cannot be lower than the :sold tickets already sold.',
     'gallery_full' => 'The gallery is full (:max photos maximum).',

@@ -8,6 +8,7 @@ return [
     'organizer_not_verified' => 'Votre compte organisateur doit être vérifié par l\'équipe EvenTIC avant de publier un événement.',
     'event_incomplete' => 'Complétez les informations manquantes avant de publier.',
     'event_published' => 'Votre événement est publié.',
+    'copy' => 'copie',
     'event_not_deletable' => 'Seul un brouillon sans aucune commande peut être supprimé.',
     'quota_below_sold' => 'Le quota ne peut pas être inférieur aux :sold billets déjà vendus.',
     'gallery_full' => 'La galerie est complète (:max photos maximum).',

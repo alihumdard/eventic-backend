@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\Event;
+use App\Models\Order;
 use App\Models\Organizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -28,24 +29,124 @@ class OrganizerEventController extends Controller
     /** Option flags stored in events.settings (section 13: refunds/transfers stored, automated later). */
     private const OPTIONS = ['show_remaining', 'refunds_enabled', 'transfers_enabled', 'reminders_enabled'];
 
+    /**
+     * Screen 27: the organizer's events. Filters: all, published (not over yet), draft, cancelled,
+     * past (published or ended, and over). Sort: date, tickets or revenue, "-" for descending.
+     * Revenue is the subtotal of paid orders (FCFA), the same figure as the dashboard.
+     */
     public function index(Request $request): JsonResponse
     {
         $organizer = $this->organizer($request);
-        $status = $request->query('status');
+        $filter = $request->query('status');
+        $over = 'COALESCE(ends_at, starts_at) < ?';
 
-        $events = $organizer->events()
+        $scoped = fn () => $organizer->events();
+        $apply = fn ($q, ?string $f) => match ($f) {
+            'published' => $q->where('status', 'published')->whereRaw("NOT ($over)", [now()]),
+            'past' => $q->where(fn ($w) => $w->where('status', 'ended')
+                ->orWhere(fn ($p) => $p->where('status', 'published')->whereRaw($over, [now()]))),
+            'draft', 'cancelled' => $q->where('status', $f),
+            default => $q,
+        };
+
+        $query = $apply($scoped(), $filter)
             ->with('ticketCategories')
-            ->when(in_array($status, ['draft', 'published', 'cancelled', 'ended'], true), fn ($q) => $q->where('status', $status))
+            ->withSum(['orders as revenue' => fn ($q) => $q->where('status', 'paid')], 'subtotal')
             ->when($request->filled('q'), fn ($q) => $q->where(fn ($w) => $w
                 ->where('title_fr', 'like', '%'.$request->query('q').'%')
-                ->orWhere('title_en', 'like', '%'.$request->query('q').'%')))
-            ->orderByDesc('starts_at')
-            ->paginate(12);
+                ->orWhere('title_en', 'like', '%'.$request->query('q').'%')
+                ->orWhere('venue_name', 'like', '%'.$request->query('q').'%')));
+
+        $sort = (string) $request->query('sort', '');
+        $dir = str_starts_with($sort, '-') ? 'desc' : 'asc';
+        match (ltrim($sort, '-')) {
+            'date' => $query->orderBy('starts_at', $dir),
+            'tickets' => $query->withSum('ticketCategories as sold_total', 'sold')->orderBy('sold_total', $dir),
+            'revenue' => $query->orderBy('revenue', $dir),
+            // Default: upcoming first (soonest on top), then past ones (latest on top).
+            default => $query->orderByRaw("$over asc", [now()])
+                ->orderByRaw("CASE WHEN $over THEN NULL ELSE starts_at END asc", [now()])
+                ->orderByDesc('starts_at'),
+        };
+        $events = $query->orderByDesc('id')->paginate(10);
+
+        $counts = [];
+        foreach (['all', 'published', 'draft', 'cancelled', 'past'] as $f) {
+            $counts[$f] = $apply($scoped(), $f)->count();
+        }
+        $revenue = (int) Order::whereIn('event_id', $organizer->events()->select('id'))->where('status', 'paid')->sum('subtotal');
 
         return response()->json([
-            'data' => $events->getCollection()->map(fn (Event $e) => $this->summary($e)),
-            'meta' => ['current_page' => $events->currentPage(), 'last_page' => $events->lastPage(), 'total' => $events->total()],
+            'data' => $events->getCollection()->map(fn (Event $e) => $this->summary($e) + [
+                'revenue' => (int) $e->revenue,
+                'ends_at' => $e->ends_at?->toIso8601String(),
+                'over' => (bool) ($e->ends_at ?? $e->starts_at)?->isPast(),
+                'deletable' => $e->status === 'draft' && ! $e->orders()->exists(),
+            ]),
+            'meta' => [
+                'current_page' => $events->currentPage(),
+                'last_page' => $events->lastPage(),
+                'per_page' => $events->perPage(),
+                'total' => $events->total(),
+                'from' => $events->firstItem(),
+                'to' => $events->lastItem(),
+            ],
+            'counts' => $counts,
+            'revenue' => $revenue,
         ]);
+    }
+
+    /**
+     * Screen 27: copy an event into a new draft (details, tickets with nothing sold, sections,
+     * options and pictures). Dates are kept; the sales window is cleared.
+     */
+    public function duplicate(Request $request, Event $event): JsonResponse
+    {
+        $this->authorizeEvent($request, $event);
+        $event->load('ticketCategories');
+        $suffix = ' ('.__('messages.copy', [], 'fr').')';
+        $suffixEn = ' ('.__('messages.copy', [], 'en').')';
+
+        $copy = $event->replicate(['slug', 'status', 'published_at', 'is_featured', 'poster_path', 'sales_start', 'sales_end']);
+        $copy->title_fr = Str::limit($event->title_fr, 150 - mb_strlen($suffix), '').$suffix;
+        $copy->title_en = $event->title_en ? Str::limit($event->title_en, 150 - mb_strlen($suffixEn), '').$suffixEn : null;
+        $copy->slug = $this->uniqueSlug($copy->title_fr);
+        $copy->status = 'draft';
+        $copy->is_featured = false;
+        $copy->save();
+
+        $disk = Storage::disk('public');
+        $copyFile = function (?string $path, string $folder) use ($disk, $copy): ?string {
+            if (! $path || ! $disk->exists($path)) {
+                return null;
+            }
+            $to = "events/{$copy->id}".($folder ? "/$folder" : '').'/'.Str::random(24).'.'.pathinfo($path, PATHINFO_EXTENSION);
+            $disk->copy($path, $to);
+
+            return $to;
+        };
+
+        $settings = $copy->settings ?? [];
+        $settings['gallery'] = array_values(array_filter(array_map(fn ($p) => $copyFile($p, 'gallery'), $settings['gallery'] ?? [])));
+        $settings['speakers'] = array_map(function ($s) use ($copyFile) {
+            $photo = $copyFile($s['photo_path'] ?? null, 'speakers');
+            unset($s['photo_path']);
+
+            return $photo ? $s + ['photo_path' => $photo] : $s;
+        }, $settings['speakers'] ?? []);
+        $copy->update(['settings' => $settings, 'poster_path' => $copyFile($event->poster_path, '')]);
+
+        foreach ($event->ticketCategories->where('is_active', true)->values() as $i => $c) {
+            $copy->ticketCategories()->create([
+                ...$c->only(['name', 'description', 'price', 'quota', 'seat_prefix']),
+                'sold' => 0,
+                'next_seat_no' => 1,
+                'sort_order' => $i,
+                'is_active' => true,
+            ]);
+        }
+
+        return response()->json(['data' => $this->full($copy->fresh('ticketCategories'))], 201);
     }
 
     /** Step 1 (event details) creates the draft. */
