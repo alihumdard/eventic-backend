@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Services\Ticketing;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
@@ -38,17 +39,22 @@ class EventResource extends JsonResource
             ]),
             // Optional page sections the organizer fills in (screen 24). Only real data: empty sections are hidden.
             'details' => $this->details(),
-            'ticket_categories' => $this->whenLoaded('ticketCategories', fn () => $this->ticketCategories
-                ->where('is_active', true)
-                ->values()
-                ->map(fn ($c) => [
-                    'id' => $c->id,
-                    'name' => $c->name,
-                    'description' => $c->description,
-                    'price' => $c->price,
-                    'remaining' => $c->remaining(),
-                    'sold_out' => $c->remaining() === 0,
-                ])),
+            // Remaining = quota − sold − what other buyers hold right now during checkout.
+            'ticket_categories' => $this->whenLoaded('ticketCategories', function () {
+                $held = app(Ticketing::class)->held($this->id);
+
+                return $this->ticketCategories
+                    ->where('is_active', true)
+                    ->values()
+                    ->map(fn ($c) => [
+                        'id' => $c->id,
+                        'name' => $c->name,
+                        'description' => $c->description,
+                        'price' => $c->price,
+                        'remaining' => $c->remaining($held[$c->id] ?? 0),
+                        'sold_out' => $c->remaining($held[$c->id] ?? 0) === 0,
+                    ]);
+            }),
         ];
     }
 

@@ -8,6 +8,13 @@ return [
     // How long tickets are held during checkout, in minutes.
     'reservation_minutes' => (int) env('EVENTIC_RESERVATION_MINUTES', 10),
 
+    // Service fee added to each paid order, in FCFA (0 = none; the 3% commission is taken from the organizer).
+    'service_fee' => (int) env('EVENTIC_SERVICE_FEE', 0),
+
+    // Local/demo only: mobile money payments are confirmed at once without calling a provider.
+    // The real Wave, Airtel Money, NITA and AMANA adapters come in week 3 (section 14).
+    'payments_sandbox' => (bool) env('EVENTIC_PAYMENTS_SANDBOX', false),
+
     'currency' => env('EVENTIC_CURRENCY', 'XOF'),
 
     'locales' => ['fr', 'en'],

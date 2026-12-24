@@ -192,6 +192,10 @@ return [
     */
 
     'attributes' => [
+        'provider' => 'payment method',
+        'reservation' => 'reservation',
+        'items' => 'tickets',
+        'phone' => 'phone number',
         'email' => 'email address',
         'organization_name' => 'organization name',
         'account_type' => 'account type',

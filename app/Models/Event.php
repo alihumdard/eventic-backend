@@ -78,10 +78,11 @@ class Event extends Model
         return $locale === 'en' && $this->title_en ? $this->title_en : $this->title_fr;
     }
 
+    /** Online sales: published, sales window open; without a closing date, sales close when the event starts. */
     public function isOnSale(): bool
     {
         return $this->status === 'published'
             && (! $this->sales_start || $this->sales_start->isPast())
-            && (! $this->sales_end || $this->sales_end->isFuture());
+            && ($this->sales_end ? $this->sales_end->isFuture() : (! $this->starts_at || $this->starts_at->isFuture()));
     }
 }

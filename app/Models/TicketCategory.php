@@ -29,8 +29,9 @@ class TicketCategory extends Model
         return $this->belongsTo(Event::class);
     }
 
-    public function remaining(): int
+    /** Seats still for sale; $held = what active checkout reservations keep. */
+    public function remaining(int $held = 0): int
     {
-        return max(0, $this->quota - $this->sold);
+        return max(0, $this->quota - $this->sold - $held);
     }
 }

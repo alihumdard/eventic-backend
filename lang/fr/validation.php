@@ -156,6 +156,9 @@ return [
     ],
 
     'attributes' => [
+        'provider' => 'moyen de paiement',
+        'reservation' => 'réservation',
+        'items' => 'billets',
         'name' => 'nom',
         'email' => 'adresse e-mail',
         'password' => 'mot de passe',

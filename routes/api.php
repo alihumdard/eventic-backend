@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\CheckoutController;
 use App\Http\Controllers\Api\V1\OrganizerDashboardController;
 use App\Http\Controllers\Api\V1\OrganizerEventController;
 use App\Http\Controllers\Api\V1\PublicController;
@@ -30,8 +31,14 @@ Route::get('home', [PublicController::class, 'home']);
 Route::get('how-it-works', [PublicController::class, 'howItWorks']);
 Route::post('contact', [PublicController::class, 'contact'])->middleware('throttle:5,1,contact');
 
-// Week 2-3: POST reservations, POST orders, POST orders/{ref}/pay
-// Week 3:   POST webhooks/{provider}
+// Online checkout (section 8.1). Guests may buy: orders are read back with their access key.
+Route::post('reservations', [CheckoutController::class, 'reserve'])->middleware('throttle:30,1,reserve');
+Route::get('reservations/{token}', [CheckoutController::class, 'showReservation'])->whereUuid('token');
+Route::delete('reservations/{token}', [CheckoutController::class, 'releaseReservation'])->whereUuid('token');
+Route::post('orders', [CheckoutController::class, 'createOrder'])->middleware('throttle:20,1,orders');
+Route::get('orders/{reference}', [CheckoutController::class, 'showOrder']);
+Route::post('orders/{reference}/pay', [CheckoutController::class, 'pay'])->middleware('throttle:10,1,pay');
+// Week 3: POST webhooks/{provider}
 
 // ---- Authenticated ----------------------------------------------------
 Route::middleware('auth:sanctum')->group(function () {
