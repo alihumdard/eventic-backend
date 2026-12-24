@@ -19,6 +19,9 @@ return [
 
     'payment_providers' => ['wave', 'airtel', 'nita', 'amana'],
 
+    // Event categories (labels live in the frontend messages, "categories" namespace).
+    'event_categories' => ['concert', 'conference', 'comedy', 'sport', 'theatre', 'festival', 'other'],
+
     // Highlights an organizer can tick for the event page (labels live in the frontend messages).
     'event_highlights' => ['live_music', 'artists', 'stage_sound', 'food', 'vip', 'speakers', 'networking', 'workshops', 'family', 'parking', 'security', 'seating'],
 ];

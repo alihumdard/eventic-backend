@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\OrganizerDashboardController;
+use App\Http\Controllers\Api\V1\OrganizerEventController;
 use App\Http\Controllers\Api\V1\PublicController;
 use Illuminate\Support\Facades\Route;
 
@@ -43,7 +44,21 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::middleware('role:organizer')->prefix('organizer')->group(function () {
         Route::get('dashboard', [OrganizerDashboardController::class, 'show']);
-        // Week 2: events + categories CRUD; Week 4: orders, attendees, reports, payouts, staff
+
+        // Week 2: events (create-event wizard, screens 22–27). {event:id}: organizers address events by id.
+        Route::get('events', [OrganizerEventController::class, 'index']);
+        Route::post('events', [OrganizerEventController::class, 'store']);
+        Route::get('events/{event:id}', [OrganizerEventController::class, 'show']);
+        Route::patch('events/{event:id}', [OrganizerEventController::class, 'update']);
+        Route::delete('events/{event:id}', [OrganizerEventController::class, 'destroy']);
+        Route::put('events/{event:id}/categories', [OrganizerEventController::class, 'syncCategories']);
+        Route::post('events/{event:id}/poster', [OrganizerEventController::class, 'uploadPoster'])->middleware('throttle:30,1,upload');
+        Route::delete('events/{event:id}/poster', [OrganizerEventController::class, 'deletePoster']);
+        Route::post('events/{event:id}/gallery', [OrganizerEventController::class, 'addGallery'])->middleware('throttle:30,1,upload');
+        Route::delete('events/{event:id}/gallery/{index}', [OrganizerEventController::class, 'removeGallery'])->whereNumber('index');
+        Route::post('events/{event:id}/publish', [OrganizerEventController::class, 'publish']);
+        Route::post('events/{event:id}/unpublish', [OrganizerEventController::class, 'unpublish']);
+        // Week 4: orders, attendees, reports, payouts, staff
     });
 
     Route::middleware('role:box_office')->prefix('pos')->group(function () {
