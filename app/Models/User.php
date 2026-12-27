@@ -15,7 +15,7 @@ class User extends Authenticatable
     use HasApiTokens, HasFactory, Notifiable;
 
     protected $fillable = [
-        'name', 'email', 'phone', 'password', 'locale', 'role', 'status', 'created_by',
+        'name', 'email', 'phone', 'password', 'password_changed_at', 'locale', 'avatar_path', 'notification_prefs', 'role', 'status', 'created_by',
     ];
 
     protected $hidden = ['password', 'remember_token'];
@@ -25,6 +25,8 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'last_login_at' => 'datetime',
+            'password_changed_at' => 'datetime',
+            'notification_prefs' => 'array',
             'password' => 'hashed',
             'role' => Role::class,
         ];
@@ -40,6 +42,19 @@ class User extends Authenticatable
         }
 
         return false;
+    }
+
+    /** Opt-in e-mails (screen 17). Booking confirmations are always sent: they carry the tickets. */
+    public const NOTIFICATION_DEFAULTS = ['event_updates' => true, 'promotions' => false];
+
+    public function notificationPrefs(): array
+    {
+        return array_merge(self::NOTIFICATION_DEFAULTS, array_intersect_key($this->notification_prefs ?? [], self::NOTIFICATION_DEFAULTS));
+    }
+
+    public function avatarUrl(): ?string
+    {
+        return $this->avatar_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($this->avatar_path) : null;
     }
 
     public function isSuperAdmin(): bool

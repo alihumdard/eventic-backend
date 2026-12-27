@@ -193,6 +193,8 @@ return [
 
     'attributes' => [
         'provider' => 'payment method',
+        'current_password' => 'current password',
+        'locale' => 'language',
         'reservation' => 'reservation',
         'items' => 'tickets',
         'phone' => 'phone number',

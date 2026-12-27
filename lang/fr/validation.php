@@ -157,6 +157,8 @@ return [
 
     'attributes' => [
         'provider' => 'moyen de paiement',
+        'current_password' => 'mot de passe actuel',
+        'locale' => 'langue',
         'reservation' => 'réservation',
         'items' => 'billets',
         'name' => 'nom',
