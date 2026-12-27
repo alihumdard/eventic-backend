@@ -65,6 +65,18 @@ class Order extends Model
         return 'reference';
     }
 
+    /** The account the order belongs to: the buyer, or a verified account with the same e-mail. */
+    public function accountHolder(): ?User
+    {
+        if ($this->buyer_id) {
+            return $this->buyer;
+        }
+
+        return $this->buyer_email
+            ? User::where('email', $this->buyer_email)->whereNotNull('email_verified_at')->first()
+            : null;
+    }
+
     /** Lets a guest read the order back without an account (HMAC of the reference). */
     public function accessKey(): string
     {

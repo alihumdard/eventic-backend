@@ -16,6 +16,7 @@ class UserResource extends JsonResource
             'phone' => $this->phone,
             'locale' => $this->locale,
             'avatar_url' => $this->avatarUrl(),
+            'unread_notifications' => $this->unreadNotifications()->count(),
             'role' => $this->role?->value,
             'status' => $this->status,
             'email_verified' => (bool) $this->email_verified_at,

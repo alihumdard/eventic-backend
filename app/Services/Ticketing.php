@@ -10,6 +10,7 @@ use App\Models\Ticket;
 use App\Models\TicketCategory;
 use App\Models\User;
 use App\Mail\OrderTickets;
+use App\Notifications\InAppNotice;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
@@ -184,6 +185,15 @@ class Ticketing
         // Step 6: e-tickets by e-mail, once, after the commit (queued; box office orders have no e-mail).
         if ($issued && $order->buyer_email) {
             Mail::to($order->buyer_email, $order->buyer_name)->queue(new OrderTickets($order));
+        }
+        if ($issued && $user = $order->accountHolder()) {
+            $order->loadMissing('event');
+            $user->notify(new InAppNotice('booking', 'booking_confirmed', [
+                'event_fr' => $order->event->title('fr'),
+                'event_en' => $order->event->title('en'),
+                'ref' => $order->reference,
+                'count' => $order->tickets->count(),
+            ], '/orders/'.$order->reference.'/success?key='.$order->accessKey()));
         }
 
         return $order;

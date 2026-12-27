@@ -6,6 +6,7 @@ use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Notifications\InAppNotice;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -85,6 +86,7 @@ class ProfileController extends Controller
         $user = $request->user();
         $user->update(['password' => $request->input('password'), 'password_changed_at' => now()]);
         $user->tokens()->where('id', '!=', $user->currentAccessToken()?->id)->delete();
+        $user->notify(new InAppNotice('system', 'password_changed'));
 
         return response()->json(['message' => __('profile.password_changed'), 'data' => $this->data($user)]);
     }

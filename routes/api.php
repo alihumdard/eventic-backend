@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CheckoutController;
 use App\Http\Controllers\Api\V1\MeController;
+use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\OrganizerDashboardController;
 use App\Http\Controllers\Api\V1\OrganizerEventController;
@@ -58,7 +59,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('password', [ProfileController::class, 'password'])->middleware('throttle:6,1,password');
         Route::patch('notifications', [ProfileController::class, 'notifications']);
         Route::delete('/', [ProfileController::class, 'destroy'])->middleware('throttle:5,1,delete-account');
-        // Week 2: notifications list (19)
+        Route::get('notifications', [NotificationController::class, 'index']);
+        Route::post('notifications/read-all', [NotificationController::class, 'readAll']);
+        Route::post('notifications/{id}/read', [NotificationController::class, 'read'])->whereUuid('id');
+        Route::delete('notifications/{id}', [NotificationController::class, 'destroy'])->whereUuid('id');
     });
 
     Route::middleware('role:organizer')->prefix('organizer')->group(function () {
