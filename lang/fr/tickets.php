@@ -1,0 +1,33 @@
+<?php
+
+// E-ticket e-mail and PDF (PDF section 8.1 step 6, layout N4).
+return [
+    'subject' => 'Vos billets pour :event',
+    'hello' => 'Bonjour :name,',
+    'intro' => 'Merci pour votre achat. Votre paiement est confirmé et vos billets sont en pièce jointe (PDF).',
+    'event' => 'Événement',
+    'date' => 'Date',
+    'time' => 'Heure',
+    'venue' => 'Lieu',
+    'reference' => 'Référence',
+    'tickets' => 'Billets',
+    'total' => 'Total payé',
+    'free' => 'Gratuit',
+    'payment' => 'Paiement',
+    'view' => 'Voir mes billets en ligne',
+    'how' => 'Présentez le QR code de chaque billet à l’entrée, sur votre téléphone ou imprimé. Un billet = une entrée.',
+    'keep' => 'Ne partagez pas vos billets : le premier QR code scanné est le seul accepté.',
+    'help' => 'Une question ? Répondez à cet e-mail ou écrivez à :email.',
+    'footer' => 'EvenTIC — billetterie en ligne, guichet et contrôle d’accès.',
+    'pdf_title' => 'Billets :reference',
+    'ticket' => 'Billet',
+    'category' => 'Catégorie',
+    'seat' => 'Place',
+    'holder' => 'Titulaire',
+    'code' => 'Code',
+    'price' => 'Prix',
+    'order' => 'Commande',
+    'organizer' => 'Organisateur : :name',
+    'of' => ':n sur :total',
+    'resent' => 'Les billets ont été renvoyés à :email.',
+];

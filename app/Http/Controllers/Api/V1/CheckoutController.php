@@ -3,15 +3,19 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Mail\OrderTickets;
 use App\Models\Event;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Reservation;
 use App\Models\Ticket;
+use App\Services\TicketPdf;
 use App\Services\Ticketing;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -166,6 +170,29 @@ class CheckoutController extends Controller
         return response()->json(['data' => $this->orderData($order)]);
     }
 
+    /** GET /orders/{ref}/tickets.pdf?key=: the PDF e-tickets of a paid order. */
+    public function ticketsPdf(Request $request, string $reference, TicketPdf $pdf): Response
+    {
+        $order = $this->findOrder($request, $reference);
+        abort_unless($order->status === 'paid', 404);
+
+        return response($pdf->render($order), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$pdf->filename($order).'"',
+            'Cache-Control' => 'private, no-store',
+        ]);
+    }
+
+    /** POST /orders/{ref}/resend?key=: send the e-tickets again to the buyer's e-mail. */
+    public function resendTickets(Request $request, string $reference): JsonResponse
+    {
+        $order = $this->findOrder($request, $reference);
+        abort_unless($order->status === 'paid' && $order->buyer_email, 404);
+        Mail::to($order->buyer_email, $order->buyer_name)->queue(new OrderTickets($order));
+
+        return response()->json(['message' => __('tickets.resent', ['email' => $order->buyer_email])], 202);
+    }
+
     // ---------------------------------------------------------------------
 
     private function findOrder(Request $request, string $reference): Order
@@ -181,7 +208,7 @@ class CheckoutController extends Controller
 
     public static function accessKey(Order $order): string
     {
-        return substr(hash_hmac('sha256', 'order|'.$order->reference, (string) config('app.key')), 0, 32);
+        return $order->accessKey();
     }
 
     private function eventData(Event $e): array

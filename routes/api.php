@@ -38,6 +38,8 @@ Route::delete('reservations/{token}', [CheckoutController::class, 'releaseReserv
 Route::post('orders', [CheckoutController::class, 'createOrder'])->middleware('throttle:20,1,orders');
 Route::get('orders/{reference}', [CheckoutController::class, 'showOrder']);
 Route::post('orders/{reference}/pay', [CheckoutController::class, 'pay'])->middleware('throttle:10,1,pay');
+Route::get('orders/{reference}/tickets.pdf', [CheckoutController::class, 'ticketsPdf'])->middleware('throttle:20,1,pdf');
+Route::post('orders/{reference}/resend', [CheckoutController::class, 'resendTickets'])->middleware('throttle:3,10,resend');
 // Week 3: POST webhooks/{provider}
 
 // ---- Authenticated ----------------------------------------------------

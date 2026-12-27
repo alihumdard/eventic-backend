@@ -9,7 +9,9 @@ use App\Models\Reservation;
 use App\Models\Ticket;
 use App\Models\TicketCategory;
 use App\Models\User;
+use App\Mail\OrderTickets;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -130,10 +132,10 @@ class Ticketing
      */
     public function markPaid(Order $order): Order
     {
-        DB::transaction(function () use ($order) {
+        $issued = DB::transaction(function () use ($order) {
             $order = Order::whereKey($order->id)->lockForUpdate()->first();
             if ($order->status === 'paid') {
-                return;
+                return false;
             }
             $order->load('items', 'event.organizer');
 
@@ -174,9 +176,17 @@ class Ticketing
                     LedgerEntry::create(['organizer_id' => $organizer->id, 'order_id' => $order->id, 'type' => 'commission', 'amount' => -$order->commission_amount, 'balance_after' => $balance - $order->commission_amount, 'description' => $order->reference]);
                 }
             }
+
+            return true;
         });
 
-        return $order->fresh(['items', 'tickets']);
+        $order = $order->fresh(['items', 'tickets']);
+        // Step 6: e-tickets by e-mail, once, after the commit (queued; box office orders have no e-mail).
+        if ($issued && $order->buyer_email) {
+            Mail::to($order->buyer_email, $order->buyer_name)->queue(new OrderTickets($order));
+        }
+
+        return $order;
     }
 
     /** The QR payload: "EVT1.{code}.{signature}". */

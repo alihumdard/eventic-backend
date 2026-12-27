@@ -1,0 +1,33 @@
+<?php
+
+// E-ticket email and PDF (PDF section 8.1 step 6, layout N4).
+return [
+    'subject' => 'Your tickets for :event',
+    'hello' => 'Hello :name,',
+    'intro' => 'Thank you for your purchase. Your payment is confirmed and your tickets are attached (PDF).',
+    'event' => 'Event',
+    'date' => 'Date',
+    'time' => 'Time',
+    'venue' => 'Venue',
+    'reference' => 'Reference',
+    'tickets' => 'Tickets',
+    'total' => 'Total paid',
+    'free' => 'Free',
+    'payment' => 'Payment',
+    'view' => 'View my tickets online',
+    'how' => 'Show the QR code of each ticket at the entrance, on your phone or printed. One ticket = one entry.',
+    'keep' => 'Do not share your tickets: only the first QR code scanned is accepted.',
+    'help' => 'A question? Reply to this email or write to :email.',
+    'footer' => 'EvenTIC — online ticketing, box office and access control.',
+    'pdf_title' => 'Tickets :reference',
+    'ticket' => 'Ticket',
+    'category' => 'Category',
+    'seat' => 'Seat',
+    'holder' => 'Holder',
+    'code' => 'Code',
+    'price' => 'Price',
+    'order' => 'Order',
+    'organizer' => 'Organizer: :name',
+    'of' => ':n of :total',
+    'resent' => 'The tickets were sent again to :email.',
+];

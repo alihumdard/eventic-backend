@@ -21,10 +21,14 @@ return [
 
     'frontend_url' => env('FRONTEND_URL', 'http://localhost:3000'),
 
+    // Shown in ticket e-mails (the public header shows the same address).
+    'support_email' => env('EVENTIC_SUPPORT_EMAIL', 'support@eventic.com'),
+
     // Secret for HMAC-signed QR codes. Falls back to the app key.
     'qr_secret' => env('EVENTIC_QR_SECRET'),
 
     'payment_providers' => ['wave', 'airtel', 'nita', 'amana'],
+    'payment_provider_labels' => ['wave' => 'Wave', 'airtel' => 'Airtel Money', 'nita' => 'NITA', 'amana' => 'AMANA'],
 
     // Event categories (labels live in the frontend messages, "categories" namespace).
     'event_categories' => ['concert', 'conference', 'comedy', 'sport', 'theatre', 'festival', 'other'],

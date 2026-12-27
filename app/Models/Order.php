@@ -65,6 +65,18 @@ class Order extends Model
         return 'reference';
     }
 
+    /** Lets a guest read the order back without an account (HMAC of the reference). */
+    public function accessKey(): string
+    {
+        return substr(hash_hmac('sha256', 'order|'.$this->reference, (string) config('app.key')), 0, 32);
+    }
+
+    /** The confirmation page with the QR e-tickets (screen 15). */
+    public function ticketsUrl(): string
+    {
+        return rtrim((string) config('eventic.frontend_url'), '/').'/orders/'.$this->reference.'/success?key='.$this->accessKey();
+    }
+
     /** A short, unambiguous public reference, e.g. EVT-7K2M9Q. */
     public static function generateReference(): string
     {
