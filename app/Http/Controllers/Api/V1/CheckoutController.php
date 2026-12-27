@@ -170,15 +170,19 @@ class CheckoutController extends Controller
         return response()->json(['data' => $this->orderData($order)]);
     }
 
-    /** GET /orders/{ref}/tickets.pdf?key=: the PDF e-tickets of a paid order. */
+    /**
+     * GET /orders/{ref}/tickets.pdf?key=[&format=thermal]: the PDF tickets of a paid order, as A4
+     * e-tickets or as the 80 mm thermal layout the box office prints (N4).
+     */
     public function ticketsPdf(Request $request, string $reference, TicketPdf $pdf): Response
     {
         $order = $this->findOrder($request, $reference);
         abort_unless($order->status === 'paid', 404);
+        $format = $request->query('format') === 'thermal' ? 'thermal' : 'a4';
 
-        return response($pdf->render($order), 200, [
+        return response($pdf->render($order, $format), 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="'.$pdf->filename($order).'"',
+            'Content-Disposition' => ($request->boolean('inline') ? 'inline' : 'attachment').'; filename="'.$pdf->filename($order, $format).'"',
             'Cache-Control' => 'private, no-store',
         ]);
     }

@@ -20,11 +20,15 @@ class TicketPdf
 
     public function __construct(private Ticketing $ticketing) {}
 
-    public function render(Order $order): string
+    /** 80 mm thermal roll: 226.77 x 496.06 pt (80 x 175 mm), one ticket per page. */
+    private const THERMAL_PAPER = [0, 0, 226.77, 496.06];
+
+    /** @param  'a4'|'thermal'  $format  A4 e-ticket (e-mail, download) or the box office thermal ticket. */
+    public function render(Order $order, string $format = 'a4'): string
     {
         $locale = $order->locale ?: config('app.locale');
 
-        return $this->withLocale($locale, function () use ($order, $locale) {
+        return $this->withLocale($locale, function () use ($order, $locale, $format) {
             $order->loadMissing('event.organizer', 'tickets.category', 'items');
             $prices = $order->items->pluck('unit_price', 'ticket_category_id');
             $event = $order->event;
@@ -39,20 +43,24 @@ class TicketPdf
                 'qr' => $this->qr($this->ticketing->qrPayload($t)),
             ]);
 
-            return Pdf::loadView('pdf.tickets', [
+            $thermal = $format === 'thermal';
+
+            return Pdf::loadView($thermal ? 'pdf.thermal' : 'pdf.tickets', [
                 'order' => $order,
                 'event' => $event,
                 'title' => $event->title($locale),
-                'date' => $start ? ucfirst($start->translatedFormat('l j F Y')) : '',
+                'date' => $start ? ucfirst($start->translatedFormat($thermal ? 'D j M Y' : 'l j F Y')) : '',
                 'time' => $start?->format('H:i'),
                 'tickets' => $tickets,
-            ])->setPaper('a4')->setOption(['defaultFont' => 'DejaVu Sans', 'isRemoteEnabled' => false, 'isFontSubsettingEnabled' => true])->output();
+                'sold' => ($order->paid_at ?? $order->created_at)->format('d/m/Y H:i'),
+                'site' => parse_url((string) config('eventic.frontend_url'), PHP_URL_HOST) ?: 'EvenTIC',
+            ])->setPaper($thermal ? self::THERMAL_PAPER : 'a4')->setOption(['defaultFont' => 'DejaVu Sans', 'isRemoteEnabled' => false, 'isFontSubsettingEnabled' => true])->output();
         });
     }
 
-    public function filename(Order $order): string
+    public function filename(Order $order, string $format = 'a4'): string
     {
-        return 'EvenTIC-'.$order->reference.'.pdf';
+        return 'EvenTIC-'.$order->reference.($format === 'thermal' ? '-80mm' : '').'.pdf';
     }
 
     /** PNG data URI (dompdf draws PNG reliably; SVG support is partial). */

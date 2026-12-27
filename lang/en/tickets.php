@@ -30,4 +30,9 @@ return [
     'organizer' => 'Organizer: :name',
     'of' => ':n of :total',
     'resent' => 'The tickets were sent again to :email.',
+    'channel_online' => 'Online sale',
+    'channel_pos' => 'Box office sale',
+    'sold_on' => 'Sold on :date',
+    'thermal_entry' => 'Show this ticket at the entrance. One ticket = one entry.',
+    'thermal_refund' => 'Non-refundable, unless the event is cancelled.',
 ];

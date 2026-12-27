@@ -30,4 +30,9 @@ return [
     'organizer' => 'Organisateur : :name',
     'of' => ':n sur :total',
     'resent' => 'Les billets ont été renvoyés à :email.',
+    'channel_online' => 'Vente en ligne',
+    'channel_pos' => 'Vente au guichet',
+    'sold_on' => 'Vendu le :date',
+    'thermal_entry' => 'Présentez ce billet à l’entrée. Un billet = une entrée.',
+    'thermal_refund' => 'Non remboursable, sauf annulation de l’événement.',
 ];
