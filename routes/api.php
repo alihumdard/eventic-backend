@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CheckoutController;
+use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\OrganizerDashboardController;
 use App\Http\Controllers\Api\V1\OrganizerEventController;
 use App\Http\Controllers\Api\V1\PublicController;
@@ -48,7 +49,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('auth/logout', [AuthController::class, 'logout']);
 
     Route::middleware('role:buyer,organizer')->prefix('me')->group(function () {
-        // Week 2: orders, tickets, notifications, profile
+        Route::get('orders', [MeController::class, 'orders']);
+        // Week 2: profile (17), notifications (19)
     });
 
     Route::middleware('role:organizer')->prefix('organizer')->group(function () {
