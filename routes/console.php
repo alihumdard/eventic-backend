@@ -8,9 +8,39 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 // Releases checkout holds whose 10 minutes are over (section 8.1). Runs with `php artisan schedule:work`.
-Artisan::command('reservations:expire', function (App\Services\Ticketing $ticketing) {
+// Pending payments are polled first, so a payment approved at the last second still issues its tickets.
+Artisan::command('reservations:expire', function (App\Services\Ticketing $ticketing, App\Payments\PaymentGateway $gateway) {
+    $gateway->pollPending();
     $this->info($ticketing->expireReservations().' reservation(s) expired.');
 })->purpose('Release expired ticket reservations');
+
+// Payment fallback (section 9): ask the provider about pending payments whose callback is late.
+Artisan::command('payments:poll', function (App\Payments\PaymentGateway $gateway) {
+    $this->info($gateway->pollPending().' pending payment(s) checked.');
+})->purpose('Poll providers for pending payments');
+
+Illuminate\Support\Facades\Schedule::command('payments:poll')->everyMinute()->withoutOverlapping();
+
+// Daily reconciliation report per provider (section 9), for yesterday by default (Africa/Niamey).
+Artisan::command('payments:reconcile {date? : YYYY-MM-DD, default yesterday} {--provider= : one provider only}', function (App\Payments\PaymentGateway $gateway) {
+    $day = $this->argument('date')
+        ? Carbon\CarbonImmutable::parse($this->argument('date'), 'Africa/Niamey')
+        : Carbon\CarbonImmutable::now('Africa/Niamey')->subDay();
+    $rows = [];
+    foreach ($this->option('provider') ? [$this->option('provider')] : config('eventic.payment_providers') as $key) {
+        $r = $gateway->reconcile($key, $day);
+        $rows[] = [$key, $r->date->toDateString(), $r->payments_count, $r->success_count, $r->success_total, $r->checked_count, $r->status, count($r->mismatches ?? [])];
+    }
+    $this->table(['provider', 'date', 'payments', 'success', 'total FCFA', 'checked', 'status', 'issues'], $rows);
+})->purpose('Check yesterday\'s payments against each provider');
+
+Illuminate\Support\Facades\Schedule::command('payments:reconcile')->dailyAt('06:00')->timezone('Africa/Niamey')->withoutOverlapping();
+
+// Which providers are connected (credentials set) and which mode is on.
+Artisan::command('payments:providers', function (App\Payments\PaymentGateway $gateway) {
+    $this->line('Mode: '.(config('eventic.payments_sandbox') ? 'SANDBOX (simulated, no money moves)' : 'live'));
+    $this->table(['provider', 'connected'], collect($gateway->availability())->map(fn ($ok, $k) => [$k, $ok ? 'yes' : 'no'])->values()->all());
+})->purpose('Show the payment providers and whether they are connected');
 
 Illuminate\Support\Facades\Schedule::command('reservations:expire')->everyMinute()->withoutOverlapping();
 

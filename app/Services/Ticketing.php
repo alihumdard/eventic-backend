@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Event;
 use App\Models\LedgerEntry;
 use App\Models\Order;
+use App\Models\Organizer;
 use App\Models\Reservation;
 use App\Models\Ticket;
 use App\Models\TicketCategory;
@@ -170,7 +171,9 @@ class Ticketing
             $order->update(['status' => 'paid', 'paid_at' => now()]);
             $order->reservation?->update(['status' => 'converted']);
 
-            if ($order->subtotal > 0 && $organizer = $order->event->organizer) {
+            // Ledger (section 9: commission written at order time). The organizer row is locked so two
+            // orders paid at the same moment cannot both read the same running balance.
+            if ($order->subtotal > 0 && $order->event->organizer_id && $organizer = Organizer::whereKey($order->event->organizer_id)->lockForUpdate()->first()) {
                 $balance = $organizer->balance();
                 LedgerEntry::create(['organizer_id' => $organizer->id, 'order_id' => $order->id, 'type' => 'sale', 'amount' => $order->subtotal, 'balance_after' => $balance += $order->subtotal, 'description' => $order->reference]);
                 if ($order->commission_amount > 0) {

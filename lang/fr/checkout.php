@@ -8,5 +8,6 @@ return [
     'only_left' => 'Il ne reste que :count place(s) en « :name ».',
     'sold_out' => '« :name » est complet.',
     'expired' => 'Le délai de réservation est dépassé. Vos billets ont été remis en vente : recommencez votre commande.',
-    'provider_soon' => 'Le paiement mobile sera disponible très prochainement.',
+    'provider_soon' => 'Ce moyen de paiement sera disponible très prochainement. Choisissez-en un autre.',
+    'provider_error' => 'Le fournisseur de paiement ne répond pas pour le moment. Réessayez dans un instant ou choisissez un autre moyen de paiement.',
 ];

@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Payment extends Model
 {
     protected $fillable = [
-        'order_id', 'reference', 'provider', 'method', 'payer_phone', 'amount', 'currency', 'provider_ref', 'status', 'raw_payload', 'poll_attempts', 'paid_at', 'recorded_by',
+        'order_id', 'reference', 'provider', 'method', 'payer_phone', 'amount', 'currency', 'provider_ref', 'status', 'failure_reason', 'raw_payload', 'poll_attempts', 'checked_at', 'paid_at', 'recorded_by',
     ];
 
     protected $hidden = ['raw_payload'];
@@ -19,6 +19,8 @@ class Payment extends Model
             'amount' => 'integer',
             'raw_payload' => 'array',
             'paid_at' => 'datetime',
+            'checked_at' => 'datetime',
+            'poll_attempts' => 'integer',
         ];
     }
 

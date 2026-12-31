@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\OrganizerDashboardController;
 use App\Http\Controllers\Api\V1\OrganizerEventController;
 use App\Http\Controllers\Api\V1\PublicController;
+use App\Http\Controllers\Api\V1\WebhookController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -43,7 +44,8 @@ Route::get('orders/{reference}', [CheckoutController::class, 'showOrder']);
 Route::post('orders/{reference}/pay', [CheckoutController::class, 'pay'])->middleware('throttle:10,1,pay');
 Route::get('orders/{reference}/tickets.pdf', [CheckoutController::class, 'ticketsPdf'])->middleware('throttle:20,1,pdf');
 Route::post('orders/{reference}/resend', [CheckoutController::class, 'resendTickets'])->middleware('throttle:3,10,resend');
-// Week 3: POST webhooks/{provider}
+// Payment callbacks (section 9). Signed per provider; no session, no CSRF (api routes).
+Route::post('webhooks/{provider}', WebhookController::class)->whereAlpha('provider')->middleware('throttle:120,1,webhooks');
 
 // ---- Authenticated ----------------------------------------------------
 Route::middleware('auth:sanctum')->group(function () {

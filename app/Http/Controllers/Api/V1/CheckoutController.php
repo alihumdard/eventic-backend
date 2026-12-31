@@ -6,9 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Mail\OrderTickets;
 use App\Models\Event;
 use App\Models\Order;
-use App\Models\Payment;
 use App\Models\Reservation;
 use App\Models\Ticket;
+use App\Payments\PaymentGateway;
+use App\Payments\ProviderException;
 use App\Services\TicketPdf;
 use App\Services\Ticketing;
 use Illuminate\Http\JsonResponse;
@@ -28,7 +29,7 @@ use Illuminate\Validation\ValidationException;
  */
 class CheckoutController extends Controller
 {
-    public function __construct(private Ticketing $ticketing) {}
+    public function __construct(private Ticketing $ticketing, private PaymentGateway $gateway) {}
 
     /** POST /reservations {event, items: [{category_id, quantity}], replace?} */
     public function reserve(Request $request): JsonResponse
@@ -121,18 +122,25 @@ class CheckoutController extends Controller
         return response()->json(['data' => $this->orderData($order)], 201);
     }
 
-    /** GET /orders/{ref}?key=… */
+    /**
+     * GET /orders/{ref}?key=…. The checkout page polls this while a payment is pending; when a check
+     * is due the provider is asked here too, so a late or lost callback does not block the buyer.
+     */
     public function showOrder(Request $request, string $reference): JsonResponse
     {
         $order = $this->findOrder($request, $reference);
+        if ($order->status === 'pending' && $pending = $order->payments()->where('status', 'pending')->latest('id')->first()) {
+            $this->gateway->refresh($pending);
+            $order = $order->fresh();
+        }
 
         return response()->json(['data' => $this->orderData($order)]);
     }
 
     /**
-     * POST /orders/{ref}/pay {provider, phone}: start a mobile money payment.
-     * The provider adapters (Wave, Airtel Money, NITA, AMANA) are built in week 3. Until then only
-     * the local sandbox works: it records a successful payment at once.
+     * POST /orders/{ref}/pay {provider, phone}: start a mobile money payment through the gateway
+     * (section 9). The answer is usually "pending": the buyer approves on the phone (or opens
+     * payment.redirect_url for Wave) while the page polls GET /orders/{ref} until it is paid.
      */
     public function pay(Request $request, string $reference): JsonResponse
     {
@@ -148,26 +156,17 @@ class CheckoutController extends Controller
         if ($order->status !== 'pending' || ! $order->reservation || ! $this->ticketing->isActive($order->reservation)) {
             throw ValidationException::withMessages(['provider' => __('checkout.expired')]);
         }
-        if (! config('eventic.payments_sandbox')) {
-            return response()->json(['message' => __('checkout.provider_soon')], 503);
+        if (! $this->gateway->provider($data['provider'])->isConfigured()) {
+            throw ValidationException::withMessages(['provider' => __('checkout.provider_soon')]);
         }
 
-        Payment::create([
-            'order_id' => $order->id,
-            'reference' => 'PAY-'.Str::upper(Str::random(12)),
-            'provider' => $data['provider'],
-            'method' => 'mobile_money',
-            'payer_phone' => preg_replace('/\s+/', '', $data['phone']),
-            'amount' => $order->total,
-            'currency' => config('eventic.currency'),
-            'provider_ref' => 'SANDBOX-'.Str::upper(Str::random(10)),
-            'status' => 'success',
-            'raw_payload' => ['sandbox' => true],
-            'paid_at' => now(),
-        ]);
-        $order = $this->ticketing->markPaid($order);
+        try {
+            $this->gateway->start($order, $data['provider'], preg_replace('/\s+/', '', $data['phone']));
+        } catch (ProviderException) {
+            throw ValidationException::withMessages(['provider' => __('checkout.provider_error')]);
+        }
 
-        return response()->json(['data' => $this->orderData($order)]);
+        return response()->json(['data' => $this->orderData($order->fresh())]);
     }
 
     /**
@@ -258,7 +257,7 @@ class CheckoutController extends Controller
     {
         $o->loadMissing('event.organizer', 'items.ticketCategory', 'tickets.category', 'reservation', 'payments');
         $paid = $o->status === 'paid';
-        $payment = $o->payments->where('status', 'success')->last();
+        $payment = $o->payments->where('status', 'success')->last() ?? $o->payments->sortBy('id')->last();
 
         return [
             'reference' => $o->reference,
@@ -279,7 +278,18 @@ class CheckoutController extends Controller
             'seconds_left' => $o->status === 'pending' && $o->reservation && $this->ticketing->isActive($o->reservation)
                 ? (int) now()->diffInSeconds($o->reservation->expires_at, true) : 0,
             'paid_at' => $o->paid_at?->toIso8601String(),
-            'payment' => $payment ? ['provider' => $payment->provider, 'reference' => $payment->reference] : null,
+            // The latest attempt (or the one that paid): the checkout page shows "approve on your phone"
+            // while it is pending, and opens redirect_url when the provider has an approval page (Wave).
+            'payment' => $payment ? [
+                'provider' => $payment->provider,
+                'reference' => $payment->reference,
+                'status' => $payment->status,
+                'phone' => $payment->payer_phone,
+                'redirect_url' => $payment->status === 'pending' ? ($payment->raw_payload['redirect_url'] ?? null) : null,
+                'failed' => in_array($payment->status, ['failed', 'expired'], true) && $payment->failure_reason !== 'superseded',
+            ] : null,
+            // Providers checkout may offer: the others show as "coming soon".
+            'providers' => collect($this->gateway->availability())->map(fn ($ok, $key) => ['key' => $key, 'available' => $ok])->values(),
             // Local/demo: payments are simulated, no money is taken (shown on the payment step).
             'sandbox' => (bool) config('eventic.payments_sandbox'),
             'created_at' => $o->created_at->toIso8601String(),

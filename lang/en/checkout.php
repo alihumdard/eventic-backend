@@ -8,5 +8,6 @@ return [
     'only_left' => 'Only :count seat(s) left in ":name".',
     'sold_out' => '":name" is sold out.',
     'expired' => 'Your hold has expired and the tickets went back on sale. Please start your order again.',
-    'provider_soon' => 'Mobile payment will be available very soon.',
+    'provider_soon' => 'This payment method will be available very soon. Please choose another one.',
+    'provider_error' => 'The payment provider is not answering right now. Try again in a moment or choose another payment method.',
 ];
