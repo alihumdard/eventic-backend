@@ -1,0 +1,41 @@
+<?php
+
+return [
+    'file' => 'report',
+    'title' => 'Sales report',
+    'period' => 'Period',
+    'from_to' => 'From :from to :to',
+    'all_events' => 'All events',
+    'generated' => 'Generated on :date',
+    'stats' => [
+        'orders' => 'Paid orders',
+        'tickets' => 'Tickets issued',
+        'checked_in' => 'Scanned entries',
+        'revenue' => 'Sales',
+        'commission' => 'EvenTIC commission',
+        'net' => 'Net earnings',
+    ],
+    'cols' => [
+        'event' => 'Event',
+        'date' => 'Date',
+        'capacity' => 'Capacity',
+        'attendance' => 'Attendance rate (%)',
+        'category' => 'Ticket type',
+        'channel' => 'Channel',
+        'provider' => 'Payment method',
+        'count' => 'Count',
+        'amount' => 'Amount',
+    ],
+    'sections' => [
+        'events' => 'Performance by event',
+        'categories' => 'Tickets by type',
+        'channels' => 'Sales by channel',
+        'payments' => 'Payments by method',
+        'series' => 'Sales over time',
+    ],
+    'channels' => ['online' => 'Online', 'pos' => 'Box office'],
+    'providers' => ['wave' => 'Wave', 'airtel' => 'Airtel Money', 'nita' => 'NITA', 'amana' => 'AMANA', 'cash' => 'Cash', 'sandbox' => 'Test'],
+    'others' => 'Others',
+    'none' => 'No paid sales in this period.',
+    'note' => 'Only paid orders are counted. Dates in Niger time.',
+];

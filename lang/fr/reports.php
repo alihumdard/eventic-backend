@@ -1,0 +1,41 @@
+<?php
+
+return [
+    'file' => 'rapport',
+    'title' => 'Rapport des ventes',
+    'period' => 'Période',
+    'from_to' => 'Du :from au :to',
+    'all_events' => 'Tous les événements',
+    'generated' => 'Généré le :date',
+    'stats' => [
+        'orders' => 'Commandes payées',
+        'tickets' => 'Billets émis',
+        'checked_in' => 'Entrées scannées',
+        'revenue' => 'Ventes',
+        'commission' => 'Commission EvenTIC',
+        'net' => 'Gains nets',
+    ],
+    'cols' => [
+        'event' => 'Événement',
+        'date' => 'Date',
+        'capacity' => 'Capacité',
+        'attendance' => 'Taux de présence (%)',
+        'category' => 'Type de billet',
+        'channel' => 'Canal',
+        'provider' => 'Moyen de paiement',
+        'count' => 'Nombre',
+        'amount' => 'Montant',
+    ],
+    'sections' => [
+        'events' => 'Performance par événement',
+        'categories' => 'Billets par type',
+        'channels' => 'Ventes par canal',
+        'payments' => 'Paiements par moyen',
+        'series' => 'Évolution des ventes',
+    ],
+    'channels' => ['online' => 'En ligne', 'pos' => 'Guichet'],
+    'providers' => ['wave' => 'Wave', 'airtel' => 'Airtel Money', 'nita' => 'NITA', 'amana' => 'AMANA', 'cash' => 'Espèces', 'sandbox' => 'Test'],
+    'others' => 'Autres',
+    'none' => 'Aucune vente payée sur cette période.',
+    'note' => 'Seules les commandes payées sont comptées. Dates à l\'heure du Niger.',
+];

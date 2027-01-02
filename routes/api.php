@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\V1\OrganizerDashboardController;
 use App\Http\Controllers\Api\V1\OrganizerEventController;
 use App\Http\Controllers\Api\V1\OrganizerOrderController;
 use App\Http\Controllers\Api\V1\OrganizerPayoutController;
+use App\Http\Controllers\Api\V1\OrganizerReportController;
 use App\Http\Controllers\Api\V1\PublicController;
 use App\Http\Controllers\Api\V1\WebhookController;
 use Illuminate\Support\Facades\Route;
@@ -100,7 +101,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('payouts', [OrganizerPayoutController::class, 'index']);
         Route::post('payouts', [OrganizerPayoutController::class, 'store'])->middleware('throttle:10,1,payout-request');
         Route::post('payouts/{reference}/cancel', [OrganizerPayoutController::class, 'cancel']);
-        // Week 4: reports, staff
+        // Screen 31: reports and analytics, CSV and PDF exports.
+        Route::get('reports', [OrganizerReportController::class, 'index']);
+        Route::get('reports/export', [OrganizerReportController::class, 'export'])->middleware('throttle:10,1,reports-export');
+        // Week 4: staff
     });
 
     Route::middleware('role:box_office')->prefix('pos')->group(function () {
