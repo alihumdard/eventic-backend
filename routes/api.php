@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\OrganizerAttendeeController;
 use App\Http\Controllers\Api\V1\OrganizerDashboardController;
 use App\Http\Controllers\Api\V1\OrganizerEventController;
 use App\Http\Controllers\Api\V1\OrganizerOrderController;
+use App\Http\Controllers\Api\V1\OrganizerPayoutController;
 use App\Http\Controllers\Api\V1\PublicController;
 use App\Http\Controllers\Api\V1\WebhookController;
 use Illuminate\Support\Facades\Route;
@@ -95,7 +96,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('attendees', [OrganizerAttendeeController::class, 'index']);
         Route::get('attendees/export', [OrganizerAttendeeController::class, 'export'])->middleware('throttle:10,1,attendees-export');
         Route::get('attendees/{code}', [OrganizerAttendeeController::class, 'show'])->where('code', '[A-Za-z0-9]{6,20}');
-        // Week 4: reports, payouts, staff
+        // Screen 30: earnings, balance and payout requests.
+        Route::get('payouts', [OrganizerPayoutController::class, 'index']);
+        Route::post('payouts', [OrganizerPayoutController::class, 'store'])->middleware('throttle:10,1,payout-request');
+        Route::post('payouts/{reference}/cancel', [OrganizerPayoutController::class, 'cancel']);
+        // Week 4: reports, staff
     });
 
     Route::middleware('role:box_office')->prefix('pos')->group(function () {

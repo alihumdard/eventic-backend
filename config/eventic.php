@@ -47,6 +47,9 @@ return [
     // Status polling when a webhook is late: first check after this many seconds, then backing off.
     'payment_poll_seconds' => (int) env('EVENTIC_PAYMENT_POLL_SECONDS', 5),
 
+    // Smallest payout an organizer can request, in FCFA. The super admin can change it (setting min_payout).
+    'min_payout' => (int) env('EVENTIC_MIN_PAYOUT', 5000),
+
     'currency' => env('EVENTIC_CURRENCY', 'XOF'),
 
     'locales' => ['fr', 'en'],
