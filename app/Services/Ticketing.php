@@ -27,6 +27,9 @@ use Illuminate\Validation\ValidationException;
  */
 class Ticketing
 {
+    /** Most tickets in one box office sale. */
+    public const BOX_OFFICE_MAX = 50;
+
     /** Quantities held by active reservations, keyed by category id. */
     public function held(int $eventId, ?int $exceptReservationId = null): array
     {
@@ -50,17 +53,19 @@ class Ticketing
      * same buyer ($replace token) is released in the same transaction, so changing the quantity on
      * the checkout page never counts the buyer's own hold against them.
      */
-    public function reserve(Event $event, array $items, ?User $user = null, ?string $replace = null): Reservation
+    public function reserve(Event $event, array $items, ?User $user = null, ?string $replace = null, bool $boxOffice = false): Reservation
     {
         $items = array_filter(array_map('intval', $items), fn ($q) => $q > 0);
         if (! $items) {
             throw ValidationException::withMessages(['items' => __('checkout.choose_tickets')]);
         }
-        if (! $event->isOnSale()) {
+        // The box office also sells at the door once the event has started, until it ends.
+        if ($boxOffice ? ! $event->isOpenForBoxOffice() : ! $event->isOnSale()) {
             throw ValidationException::withMessages(['items' => __('checkout.not_on_sale')]);
         }
-        if (array_sum($items) > $event->max_tickets_per_order) {
-            throw ValidationException::withMessages(['items' => __('checkout.max_per_order', ['max' => $event->max_tickets_per_order])]);
+        $max = $boxOffice ? self::BOX_OFFICE_MAX : $event->max_tickets_per_order;
+        if (array_sum($items) > $max) {
+            throw ValidationException::withMessages(['items' => __('checkout.max_per_order', ['max' => $max])]);
         }
 
         return DB::transaction(function () use ($event, $items, $user, $replace) {
@@ -224,7 +229,7 @@ class Ticketing
         $ids = Reservation::where('status', 'active')->where('expires_at', '<=', now())->pluck('id');
         Reservation::whereIn('id', $ids)->update(['status' => 'expired']);
         // Pending orders whose hold is gone (expired, or released when the buyer changed the tickets).
-        Order::where('status', 'pending')->where('channel', 'online')
+        Order::where('status', 'pending')
             ->whereHas('reservation', fn ($q) => $q->whereIn('status', ['expired', 'released']))
             ->update(['status' => 'expired']);
 

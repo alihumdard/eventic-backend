@@ -79,6 +79,14 @@ class Event extends Model
     }
 
     /** Online sales: published, sales window open; without a closing date, sales close when the event starts. */
+    /** Box office: a published event until it ends (ends_at, or the end of its start day). */
+    public function isOpenForBoxOffice(): bool
+    {
+        $end = $this->ends_at ?? $this->starts_at?->copy()->setTimezone('Africa/Niamey')->endOfDay();
+
+        return $this->status === 'published' && (! $end || $end->isFuture());
+    }
+
     public function isOnSale(): bool
     {
         return $this->status === 'published'

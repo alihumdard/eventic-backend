@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\V1\OrganizerPayoutController;
 use App\Http\Controllers\Api\V1\OrganizerProfileController;
 use App\Http\Controllers\Api\V1\OrganizerReportController;
 use App\Http\Controllers\Api\V1\OrganizerStaffController;
+use App\Http\Controllers\Api\V1\PosController;
 use App\Http\Controllers\Api\V1\PublicController;
 use App\Http\Controllers\Api\V1\WebhookController;
 use Illuminate\Support\Facades\Route;
@@ -120,8 +121,19 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('staff/{id}', [OrganizerStaffController::class, 'destroy'])->whereNumber('id');
     });
 
-    Route::middleware('role:box_office')->prefix('pos')->group(function () {
-        // Week 4: sessions, orders, close
+    // Screens 33 and N3: box office. Staff sell on assigned events; an organizer on their own (section 4).
+    Route::middleware('role:box_office,organizer')->prefix('pos')->group(function () {
+        Route::get('/', [PosController::class, 'show']);
+        Route::post('session', [PosController::class, 'open']);
+        Route::post('session/close', [PosController::class, 'close']);
+        Route::get('sessions', [PosController::class, 'sessions']);
+        Route::get('sessions/{id}/report', [PosController::class, 'report'])->whereNumber('id');
+        Route::get('sessions/{id}/report.pdf', [PosController::class, 'reportPdf'])->whereNumber('id');
+        Route::post('orders', [PosController::class, 'sell'])->middleware('throttle:60,1,pos-sell');
+        Route::get('orders/{reference}', [PosController::class, 'order']);
+        Route::post('orders/{reference}/pay', [PosController::class, 'pay'])->middleware('throttle:30,1,pos-pay');
+        Route::post('orders/{reference}/cancel', [PosController::class, 'cancel']);
+        Route::get('orders/{reference}/tickets.pdf', [PosController::class, 'tickets']);
     });
 
     Route::middleware('role:gate')->prefix('scan')->group(function () {
