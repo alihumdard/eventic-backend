@@ -42,7 +42,8 @@ class CheckoutController extends Controller
             'replace' => ['nullable', 'uuid'],
         ]);
 
-        $event = Event::where('slug', $data['event'])->where('status', 'published')->where('visibility', '!=', 'private')->firstOrFail();
+        $event = Event::where('slug', $data['event'])->where('status', 'published')->where('visibility', '!=', 'private')
+            ->whereDoesntHave('organizer', fn ($q) => $q->where('status', 'suspended'))->firstOrFail();
         $items = collect($data['items'])->mapWithKeys(fn ($i) => [(int) $i['category_id'] => (int) $i['quantity']])->all();
 
         $reservation = $this->ticketing->reserve($event, $items, auth('sanctum')->user(), $data['replace'] ?? null);

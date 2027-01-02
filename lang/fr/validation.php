@@ -156,6 +156,9 @@ return [
     ],
 
     'attributes' => [
+        'transaction_ref' => 'référence du virement',
+        'note' => 'motif',
+        'commission_rate' => 'taux de commission',
         'provider' => 'moyen de paiement',
         'account' => 'numéro de compte',
         'account_name' => 'nom du titulaire',

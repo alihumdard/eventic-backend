@@ -192,6 +192,9 @@ return [
     */
 
     'attributes' => [
+        'transaction_ref' => 'transfer reference',
+        'note' => 'reason',
+        'commission_rate' => 'commission rate',
         'provider' => 'payment method',
         'account' => 'account number',
         'account_name' => 'account holder name',

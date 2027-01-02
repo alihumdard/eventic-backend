@@ -67,6 +67,7 @@ class Event extends Model
     {
         return $query->where('status', 'published')
             ->where('visibility', 'public')
+            ->whereDoesntHave('organizer', fn ($q) => $q->where('status', 'suspended'))
             ->where(fn ($q) => $q->whereNull('ends_at')->where('starts_at', '>=', now()->startOfDay())
                 ->orWhere('ends_at', '>=', now()));
     }

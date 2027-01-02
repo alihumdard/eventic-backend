@@ -10,7 +10,7 @@ class Organizer extends Model
 {
     protected $fillable = [
         'user_id', 'name', 'slug', 'phone', 'email', 'city', 'description', 'logo_path',
-        'status', 'commission_rate', 'payout_method', 'payout_account', 'payout_account_name',
+        'status', 'status_note', 'commission_rate', 'payout_method', 'payout_account', 'payout_account_name',
         'verified_at', 'verified_by',
     ];
 

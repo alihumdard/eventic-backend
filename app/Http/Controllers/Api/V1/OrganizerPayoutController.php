@@ -188,6 +188,7 @@ class OrganizerPayoutController extends Controller
             'requested_at' => $p->created_at->toIso8601String(),
             'paid_at' => $p->paid_at?->toIso8601String(),
             'transaction_ref' => $p->status === 'paid' ? $p->transaction_ref : null,
+            'reason' => $p->status === 'rejected' ? $p->admin_note : null,
         ];
     }
 

@@ -13,6 +13,9 @@ use App\Http\Controllers\Api\V1\OrganizerPayoutController;
 use App\Http\Controllers\Api\V1\OrganizerProfileController;
 use App\Http\Controllers\Api\V1\OrganizerReportController;
 use App\Http\Controllers\Api\V1\OrganizerStaffController;
+use App\Http\Controllers\Api\V1\AdminDashboardController;
+use App\Http\Controllers\Api\V1\AdminOrganizerController;
+use App\Http\Controllers\Api\V1\AdminPayoutController;
 use App\Http\Controllers\Api\V1\PosController;
 use App\Http\Controllers\Api\V1\ScanController;
 use App\Http\Controllers\Api\V1\PublicController;
@@ -146,7 +149,15 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('{event}/manifest', [ScanController::class, 'manifest'])->whereNumber('event');
     });
 
+    // N1: super admin.
     Route::middleware('role:super_admin')->prefix('admin')->group(function () {
-        // Week 4: organizers, commissions, payouts, settings
+        Route::get('dashboard', [AdminDashboardController::class, 'index']);
+        Route::get('organizers', [AdminOrganizerController::class, 'index']);
+        Route::get('organizers/{id}', [AdminOrganizerController::class, 'show'])->whereNumber('id');
+        Route::patch('organizers/{id}', [AdminOrganizerController::class, 'update'])->whereNumber('id');
+        Route::get('payouts', [AdminPayoutController::class, 'index']);
+        Route::post('payouts/{id}/approve', [AdminPayoutController::class, 'approve'])->whereNumber('id');
+        Route::post('payouts/{id}/pay', [AdminPayoutController::class, 'pay'])->whereNumber('id');
+        Route::post('payouts/{id}/reject', [AdminPayoutController::class, 'reject'])->whereNumber('id');
     });
 });
