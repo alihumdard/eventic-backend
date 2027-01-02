@@ -16,4 +16,11 @@ return [
         'wrong_status' => 'Cette demande a déjà été traitée.',
         'above_balance' => 'Le montant dépasse le solde actuel de l’organisateur.',
     ],
+    'settings' => [
+        'saved' => 'Réglages enregistrés.',
+        'provider_saved' => 'Clés enregistrées (chiffrées).',
+        'bad_password' => 'Mot de passe incorrect.',
+        'testimonial_saved' => 'Témoignage enregistré.',
+        'testimonial_deleted' => 'Témoignage supprimé.',
+    ],
 ];

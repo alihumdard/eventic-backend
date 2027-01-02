@@ -16,4 +16,11 @@ return [
         'wrong_status' => 'This request was already handled.',
         'above_balance' => 'The amount is above the organizer’s current balance.',
     ],
+    'settings' => [
+        'saved' => 'Settings saved.',
+        'provider_saved' => 'Keys saved (encrypted).',
+        'bad_password' => 'Wrong password.',
+        'testimonial_saved' => 'Testimonial saved.',
+        'testimonial_deleted' => 'Testimonial deleted.',
+    ],
 ];

@@ -121,7 +121,7 @@ class Ticketing
     public function amounts(array $lines, float $commissionRate): array
     {
         $subtotal = (int) collect($lines)->sum(fn ($l) => $l['unit_price'] * $l['quantity']);
-        $fee = $subtotal > 0 ? (int) config('eventic.service_fee') : 0;
+        $fee = $subtotal > 0 ? (int) \App\Models\Setting::get('service_fee', config('eventic.service_fee')) : 0;
 
         return [
             'subtotal' => $subtotal,
