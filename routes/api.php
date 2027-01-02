@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\V1\OrganizerProfileController;
 use App\Http\Controllers\Api\V1\OrganizerReportController;
 use App\Http\Controllers\Api\V1\OrganizerStaffController;
 use App\Http\Controllers\Api\V1\PosController;
+use App\Http\Controllers\Api\V1\ScanController;
 use App\Http\Controllers\Api\V1\PublicController;
 use App\Http\Controllers\Api\V1\WebhookController;
 use Illuminate\Support\Facades\Route;
@@ -136,8 +137,13 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('orders/{reference}/tickets.pdf', [PosController::class, 'tickets']);
     });
 
-    Route::middleware('role:gate')->prefix('scan')->group(function () {
-        // Week 5: {event}/manifest, validate, sync
+    // Screen 34: QR scanner (gate staff on assigned events, organizers on their own events).
+    Route::middleware('role:gate,organizer')->prefix('scan')->group(function () {
+        Route::get('/', [ScanController::class, 'index']);
+        Route::post('validate', [ScanController::class, 'check'])->middleware('throttle:240,1,scan-validate');
+        Route::post('sync', [ScanController::class, 'sync'])->middleware('throttle:30,1,scan-sync');
+        Route::get('{event}', [ScanController::class, 'show'])->whereNumber('event');
+        Route::get('{event}/manifest', [ScanController::class, 'manifest'])->whereNumber('event');
     });
 
     Route::middleware('role:super_admin')->prefix('admin')->group(function () {

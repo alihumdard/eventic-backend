@@ -34,6 +34,11 @@ class Ticket extends Model
         return $this->belongsTo(TicketCategory::class, 'ticket_category_id');
     }
 
+    public function checkedInBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'checked_in_by');
+    }
+
     public function scans(): HasMany
     {
         return $this->hasMany(Scan::class);
