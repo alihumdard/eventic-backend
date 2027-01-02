@@ -27,4 +27,15 @@ return [
         'not_refundable' => 'This order cannot be marked refunded: it is not from a cancelled event, or it is already refunded.',
         'refunded' => 'Refund of order :ref recorded.',
     ],
+    'content' => [
+        'partner_saved' => 'Partner saved.',
+        'partner_deleted' => 'Partner deleted.',
+        'page_saved' => 'Page saved.',
+        'mail_subject' => 'Contact message: :name (:subject)',
+        'mail_title' => 'New message from the contact form',
+        'mail_from' => 'From',
+        'mail_about' => 'Subject',
+        'mail_reply' => 'Reply to this e-mail directly: the answer goes to the sender.',
+        'mail_button' => 'See the messages',
+    ],
 ];

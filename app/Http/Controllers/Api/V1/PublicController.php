@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\EventResource;
+use App\Mail\ContactReceived;
 use App\Models\ContactMessage;
 use App\Models\Event;
 use App\Models\Organizer;
@@ -12,10 +13,12 @@ use App\Models\Partner;
 use App\Models\Setting;
 use App\Models\Testimonial;
 use App\Models\Ticket;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 
 class PublicController extends Controller
@@ -110,13 +113,14 @@ class PublicController extends Controller
                 'rating' => $t->rating,
                 'photo_url' => $t->photo_path ? Storage::disk('public')->url($t->photo_path) : null,
             ]),
-            'partners' => Partner::orderBy('sort_order')->get(['name', 'logo_path', 'url']),
+            'partners' => Partner::orderBy('sort_order')->orderBy('id')->get()
+                ->map(fn (Partner $p) => ['name' => $p->name, 'logo_url' => Storage::disk('public')->url($p->logo_path), 'url' => $p->url])->values(),
         ]);
     }
 
     public function page(Page $page): JsonResponse
     {
-        abort_unless($page->is_published, 404);
+        abort_unless($page->is_published && $page->body_fr, 404);
         $en = app()->getLocale() === 'en';
 
         return response()->json([
@@ -164,7 +168,14 @@ class PublicController extends Controller
             'message' => ['required', 'string', 'max:5000'],
         ]);
 
-        ContactMessage::create($data);
+        $message = ContactMessage::create($data);
+        // The super admins read it in their mailbox too (reply goes to the sender).
+        try {
+            User::where('role', 'super_admin')->where('status', 'active')->get(['email', 'locale'])
+                ->each(fn (User $admin) => Mail::to($admin->email)->queue(new ContactReceived($message, $admin->locale)));
+        } catch (\Throwable $e) {
+            report($e);
+        }
 
         return response()->json(['message' => __('messages.contact_received')], 201);
     }

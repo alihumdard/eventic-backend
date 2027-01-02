@@ -27,4 +27,15 @@ return [
         'not_refundable' => 'Cette commande ne peut pas être marquée remboursée : elle n\'appartient pas à un événement annulé ou elle est déjà remboursée.',
         'refunded' => 'Remboursement de la commande :ref enregistré.',
     ],
+    'content' => [
+        'partner_saved' => 'Partenaire enregistré.',
+        'partner_deleted' => 'Partenaire supprimé.',
+        'page_saved' => 'Page enregistrée.',
+        'mail_subject' => 'Message de contact : :name (:subject)',
+        'mail_title' => 'Nouveau message depuis le formulaire de contact',
+        'mail_from' => 'De',
+        'mail_about' => 'Sujet',
+        'mail_reply' => 'Répondez directement à cet e-mail : la réponse part chez l\'expéditeur.',
+        'mail_button' => 'Voir les messages',
+    ],
 ];
