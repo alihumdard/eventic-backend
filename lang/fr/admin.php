@@ -23,4 +23,8 @@ return [
         'testimonial_saved' => 'Témoignage enregistré.',
         'testimonial_deleted' => 'Témoignage supprimé.',
     ],
+    'events' => [
+        'not_refundable' => 'Cette commande ne peut pas être marquée remboursée : elle n\'appartient pas à un événement annulé ou elle est déjà remboursée.',
+        'refunded' => 'Remboursement de la commande :ref enregistré.',
+    ],
 ];

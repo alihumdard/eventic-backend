@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\V1\OrganizerProfileController;
 use App\Http\Controllers\Api\V1\OrganizerReportController;
 use App\Http\Controllers\Api\V1\OrganizerStaffController;
 use App\Http\Controllers\Api\V1\AdminDashboardController;
+use App\Http\Controllers\Api\V1\AdminEventController;
 use App\Http\Controllers\Api\V1\AdminOrganizerController;
 use App\Http\Controllers\Api\V1\AdminPayoutController;
 use App\Http\Controllers\Api\V1\AdminSettingController;
@@ -157,6 +158,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('organizers', [AdminOrganizerController::class, 'index']);
         Route::get('organizers/{id}', [AdminOrganizerController::class, 'show'])->whereNumber('id');
         Route::patch('organizers/{id}', [AdminOrganizerController::class, 'update'])->whereNumber('id');
+        Route::get('events', [AdminEventController::class, 'index']);
+        Route::get('events/{id}', [AdminEventController::class, 'show'])->whereNumber('id');
+        Route::post('events/{id}/cancel', [AdminEventController::class, 'cancel'])->whereNumber('id')->middleware('throttle:5,1,admin-event-cancel');
+        Route::post('orders/{reference}/refunded', [AdminEventController::class, 'refunded'])->middleware('throttle:60,1,admin-refund');
         Route::get('payouts', [AdminPayoutController::class, 'index']);
         Route::post('payouts/{id}/approve', [AdminPayoutController::class, 'approve'])->whereNumber('id');
         Route::post('payouts/{id}/pay', [AdminPayoutController::class, 'pay'])->whereNumber('id');

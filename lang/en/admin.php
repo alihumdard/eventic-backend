@@ -23,4 +23,8 @@ return [
         'testimonial_saved' => 'Testimonial saved.',
         'testimonial_deleted' => 'Testimonial deleted.',
     ],
+    'events' => [
+        'not_refundable' => 'This order cannot be marked refunded: it is not from a cancelled event, or it is already refunded.',
+        'refunded' => 'Refund of order :ref recorded.',
+    ],
 ];
