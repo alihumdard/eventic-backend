@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\V1\OrganizerOrderController;
 use App\Http\Controllers\Api\V1\OrganizerPayoutController;
 use App\Http\Controllers\Api\V1\OrganizerProfileController;
 use App\Http\Controllers\Api\V1\OrganizerReportController;
+use App\Http\Controllers\Api\V1\OrganizerStaffController;
 use App\Http\Controllers\Api\V1\PublicController;
 use App\Http\Controllers\Api\V1\WebhookController;
 use Illuminate\Support\Facades\Route;
@@ -111,7 +112,12 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('logo', [OrganizerProfileController::class, 'logo']);
         Route::delete('logo', [OrganizerProfileController::class, 'removeLogo']);
         Route::put('payout-account', [OrganizerProfileController::class, 'payoutAccount'])->middleware('throttle:6,1,payout-account');
-        // Week 4: staff
+        // Screen N2: box office and gate staff, assigned to events.
+        Route::get('staff', [OrganizerStaffController::class, 'index']);
+        Route::post('staff', [OrganizerStaffController::class, 'store'])->middleware('throttle:20,1,staff-create');
+        Route::patch('staff/{id}', [OrganizerStaffController::class, 'update'])->whereNumber('id');
+        Route::post('staff/{id}/password', [OrganizerStaffController::class, 'resetPassword'])->whereNumber('id')->middleware('throttle:10,1,staff-password');
+        Route::delete('staff/{id}', [OrganizerStaffController::class, 'destroy'])->whereNumber('id');
     });
 
     Route::middleware('role:box_office')->prefix('pos')->group(function () {
