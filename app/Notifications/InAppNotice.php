@@ -10,13 +10,13 @@ use Illuminate\Notifications\Notification;
  * The text is not stored: only a translation key and its parameters, so it shows in the language
  * the user reads it in. Parameters ending in _fr / _en hold both versions (e.g. an event title).
  *
- * kind: booking | event | promo | system (the tabs of screen 19).
+ * kind: booking | event | promo | system (the tabs of screen 19); organizers also get sales | payout.
  */
 class InAppNotice extends Notification
 {
     use Queueable;
 
-    public const KINDS = ['booking', 'event', 'promo', 'system'];
+    public const KINDS = ['booking', 'event', 'promo', 'system', 'sales', 'payout'];
 
     public function __construct(
         public string $kind,

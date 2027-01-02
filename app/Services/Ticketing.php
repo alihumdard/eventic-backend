@@ -203,6 +203,9 @@ class Ticketing
                 'count' => $order->tickets->count(),
             ], '/orders/'.$order->reference.'/success?key='.$order->accessKey()));
         }
+        if ($issued) {
+            app(SalesAlerts::class)->orderIssued($order);
+        }
 
         return $order;
     }

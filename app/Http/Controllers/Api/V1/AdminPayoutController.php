@@ -8,6 +8,7 @@ use App\Models\AuditLog;
 use App\Models\LedgerEntry;
 use App\Models\Organizer;
 use App\Models\Payout;
+use App\Notifications\InAppNotice;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -125,6 +126,10 @@ class AdminPayoutController extends Controller
         if (! $user?->email) {
             return;
         }
+        $user->notify(new InAppNotice('payout', 'payout_'.$status, [
+            'ref' => $payout->reference,
+            'amount' => number_format((int) $payout->amount, 0, ',', ' ').' FCFA',
+        ], '/organizer/payouts'));
         try {
             Mail::to($user->email)->queue(new PayoutUpdate($payout, $status, $user->locale));
         } catch (\Throwable $e) {

@@ -91,15 +91,16 @@ class ProfileController extends Controller
         return response()->json(['message' => __('profile.password_changed'), 'data' => $this->data($user)]);
     }
 
-    /** PATCH /me/notifications {event_updates, promotions} */
+    /** PATCH /me/notifications {event_updates, promotions, sales_alerts?} */
     public function notifications(Request $request): JsonResponse
     {
         $data = $request->validate([
             'event_updates' => ['required', 'boolean'],
             'promotions' => ['required', 'boolean'],
+            'sales_alerts' => ['sometimes', 'boolean'],
         ]);
         $user = $request->user();
-        $user->update(['notification_prefs' => array_map('boolval', $data)]);
+        $user->update(['notification_prefs' => array_merge($user->notificationPrefs(), array_map('boolval', $data))]);
 
         return response()->json(['message' => __('profile.prefs_saved'), 'data' => $this->data($user)]);
     }

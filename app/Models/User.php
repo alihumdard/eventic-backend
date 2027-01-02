@@ -44,8 +44,8 @@ class User extends Authenticatable
         return false;
     }
 
-    /** Opt-in e-mails (screen 17). Booking confirmations are always sent: they carry the tickets. */
-    public const NOTIFICATION_DEFAULTS = ['event_updates' => true, 'promotions' => false];
+    /** Opt-in e-mails (screen 17). Booking confirmations are always sent: they carry the tickets. sales_alerts: organizers' sales milestones. */
+    public const NOTIFICATION_DEFAULTS = ['event_updates' => true, 'promotions' => false, 'sales_alerts' => true];
 
     public function notificationPrefs(): array
     {
