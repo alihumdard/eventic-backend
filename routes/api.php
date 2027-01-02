@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\V1\OrganizerDashboardController;
 use App\Http\Controllers\Api\V1\OrganizerEventController;
 use App\Http\Controllers\Api\V1\OrganizerOrderController;
 use App\Http\Controllers\Api\V1\OrganizerPayoutController;
+use App\Http\Controllers\Api\V1\OrganizerProfileController;
 use App\Http\Controllers\Api\V1\OrganizerReportController;
 use App\Http\Controllers\Api\V1\PublicController;
 use App\Http\Controllers\Api\V1\WebhookController;
@@ -104,6 +105,12 @@ Route::middleware('auth:sanctum')->group(function () {
         // Screen 31: reports and analytics, CSV and PDF exports.
         Route::get('reports', [OrganizerReportController::class, 'index']);
         Route::get('reports/export', [OrganizerReportController::class, 'export'])->middleware('throttle:10,1,reports-export');
+        // Screen 32: organization details, logo and payout account.
+        Route::get('profile', [OrganizerProfileController::class, 'show']);
+        Route::patch('profile', [OrganizerProfileController::class, 'update']);
+        Route::post('logo', [OrganizerProfileController::class, 'logo']);
+        Route::delete('logo', [OrganizerProfileController::class, 'removeLogo']);
+        Route::put('payout-account', [OrganizerProfileController::class, 'payoutAccount'])->middleware('throttle:6,1,payout-account');
         // Week 4: staff
     });
 

@@ -157,6 +157,9 @@ return [
 
     'attributes' => [
         'provider' => 'moyen de paiement',
+        'account' => 'numéro de compte',
+        'account_name' => 'nom du titulaire',
+        'amount' => 'montant',
         'current_password' => 'mot de passe actuel',
         'locale' => 'langue',
         'reservation' => 'réservation',

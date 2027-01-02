@@ -193,6 +193,8 @@ return [
 
     'attributes' => [
         'provider' => 'payment method',
+        'account' => 'account number',
+        'account_name' => 'account holder name',
         'current_password' => 'current password',
         'locale' => 'language',
         'reservation' => 'reservation',
