@@ -14,5 +14,9 @@ return [
         'title' => 'Mot de passe modifié',
         'body' => 'Votre mot de passe a été modifié. Si ce n’est pas vous, contactez le support.',
     ],
+    'event_cancelled' => [
+        'title' => 'Événement annulé',
+        'body' => '« :event » est annulé par l’organisateur. Vos billets (référence :ref) ne sont plus valables ; EvenTIC vous contactera pour le remboursement.',
+    ],
     'unknown' => ['title' => 'Notification', 'body' => ''],
 ];

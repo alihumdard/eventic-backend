@@ -176,7 +176,8 @@ class ScanController extends Controller
 
     private function events(User $user): Builder
     {
-        $q = Event::query()->where('status', 'published')
+        // Cancelled events stay listed, so a gate scanning one sees "ticket void" instead of an error.
+        $q = Event::query()->whereIn('status', ['published', 'cancelled'])
             ->where(fn ($q) => $q->where('ends_at', '>', now()->subHours(6))->orWhere(fn ($q) => $q->whereNull('ends_at')->where('starts_at', '>=', now()->subDay())))
             ->orderBy('starts_at');
         if ($user->role === Role::Organizer) {
@@ -249,6 +250,7 @@ class ScanController extends Controller
             'starts_at' => $e->starts_at?->toIso8601String(),
             'ends_at' => $e->ends_at?->toIso8601String(),
             'venue' => trim(implode(', ', array_filter([$e->venue_name, $e->city]))),
+            'cancelled' => $e->status === 'cancelled',
         ];
     }
 

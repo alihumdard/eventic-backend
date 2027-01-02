@@ -14,5 +14,9 @@ return [
         'title' => 'Password changed',
         'body' => 'Your password was changed. If this was not you, contact support.',
     ],
+    'event_cancelled' => [
+        'title' => 'Event cancelled',
+        'body' => '“:event” was cancelled by the organizer. Your tickets (reference :ref) are no longer valid; EvenTIC will contact you about the refund.',
+    ],
     'unknown' => ['title' => 'Notification', 'body' => ''],
 ];

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Models\Order;
 use App\Models\Organizer;
+use App\Services\EventCancellation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -390,9 +391,26 @@ class OrganizerEventController extends Controller
     {
         $this->authorizeEvent($request, $event);
         abort_unless($event->status === 'published', 422);
+        if ($event->orders()->where('status', 'paid')->exists()) {
+            return response()->json(['message' => __('event_cancel.has_sales')], 422);
+        }
         $event->update(['status' => 'draft']);
 
         return response()->json(['data' => $this->full($event->fresh('ticketCategories'))]);
+    }
+
+    /** POST /organizer/events/{id}/cancel {reason}: stops sales, voids the tickets, tells the buyers. */
+    public function cancel(Request $request, Event $event, EventCancellation $cancellation): JsonResponse
+    {
+        $this->authorizeEvent($request, $event);
+        $data = $request->validate(['reason' => ['required', 'string', 'min:5', 'max:500']]);
+        $stats = $cancellation->cancel($event, $request->user(), trim($data['reason']));
+
+        return response()->json([
+            'data' => $this->full($event->fresh('ticketCategories')),
+            'stats' => $stats,
+            'message' => __('event_cancel.done', ['tickets' => $stats['tickets_voided'], 'orders' => $stats['orders_paid']]),
+        ]);
     }
 
     /** Only a draft without any order can be deleted. */

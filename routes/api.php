@@ -97,6 +97,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('events/{event:id}/duplicate', [OrganizerEventController::class, 'duplicate']);
         Route::post('events/{event:id}/publish', [OrganizerEventController::class, 'publish']);
         Route::post('events/{event:id}/unpublish', [OrganizerEventController::class, 'unpublish']);
+        Route::post('events/{event:id}/cancel', [OrganizerEventController::class, 'cancel'])->middleware('throttle:5,1,event-cancel');
         // Screen 28: bookings and orders (filter, detail, CSV export).
         Route::get('orders', [OrganizerOrderController::class, 'index']);
         Route::get('orders/export', [OrganizerOrderController::class, 'export'])->middleware('throttle:10,1,orders-export');

@@ -77,7 +77,8 @@ class PublicController extends Controller
 
     public function event(Event $event): EventResource
     {
-        abort_unless($event->status === 'published' && $event->visibility !== 'private' && $event->organizer?->status !== 'suspended', 404);
+        // A cancelled event keeps its page, so buyers following an old link see that it is cancelled.
+        abort_unless(in_array($event->status, ['published', 'cancelled'], true) && $event->visibility !== 'private' && $event->organizer?->status !== 'suspended', 404);
 
         return new EventResource($event->load(['ticketCategories', 'organizer']));
     }

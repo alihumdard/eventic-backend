@@ -197,6 +197,12 @@ class PaymentGateway
 
             return;
         }
+        // The order was cancelled meanwhile (event cancelled, or the box office gave up): no ticket, refund.
+        if ($order->status === 'cancelled' || $order->event?->status === 'cancelled') {
+            AuditLog::record('payment.refund_needed', $payment, ['reason' => 'order_cancelled', 'order' => $order->reference]);
+
+            return;
+        }
         try {
             $this->ticketing->markPaid($order);
         } catch (\RuntimeException $e) {
