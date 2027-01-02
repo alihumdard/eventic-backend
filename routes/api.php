@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\OrganizerDashboardController;
 use App\Http\Controllers\Api\V1\OrganizerEventController;
+use App\Http\Controllers\Api\V1\OrganizerOrderController;
 use App\Http\Controllers\Api\V1\PublicController;
 use App\Http\Controllers\Api\V1\WebhookController;
 use Illuminate\Support\Facades\Route;
@@ -85,7 +86,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('events/{event:id}/duplicate', [OrganizerEventController::class, 'duplicate']);
         Route::post('events/{event:id}/publish', [OrganizerEventController::class, 'publish']);
         Route::post('events/{event:id}/unpublish', [OrganizerEventController::class, 'unpublish']);
-        // Week 4: orders, attendees, reports, payouts, staff
+        // Screen 28: bookings and orders (filter, detail, CSV export).
+        Route::get('orders', [OrganizerOrderController::class, 'index']);
+        Route::get('orders/export', [OrganizerOrderController::class, 'export'])->middleware('throttle:10,1,orders-export');
+        Route::get('orders/{reference}', [OrganizerOrderController::class, 'show']);
+        // Week 4: attendees, reports, payouts, staff
     });
 
     Route::middleware('role:box_office')->prefix('pos')->group(function () {
