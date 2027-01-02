@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Mail\PayoutUpdate;
 use App\Models\AuditLog;
 use App\Models\LedgerEntry;
 use App\Models\Organizer;
@@ -10,6 +11,7 @@ use App\Models\Payout;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -61,6 +63,8 @@ class AdminPayoutController extends Controller
         });
         AuditLog::record('payout.approved', $payout, ['amount' => $payout->amount]);
 
+        $this->mailOrganizer($payout, 'approved');
+
         return $this->done($payout, 'approved');
     }
 
@@ -97,6 +101,8 @@ class AdminPayoutController extends Controller
         });
         AuditLog::record('payout.paid', $payout, ['amount' => $payout->amount, 'transaction_ref' => $payout->transaction_ref]);
 
+        $this->mailOrganizer($payout, 'paid');
+
         return $this->done($payout, 'paid');
     }
 
@@ -107,7 +113,23 @@ class AdminPayoutController extends Controller
         $payout = $this->transition($id, ['requested', 'approved'], fn (Payout $p) => $p->update(['status' => 'rejected', 'admin_note' => trim($data['note'])]));
         AuditLog::record('payout.rejected', $payout, ['amount' => $payout->amount, 'note' => $payout->admin_note]);
 
+        $this->mailOrganizer($payout, 'rejected');
+
         return $this->done($payout, 'rejected');
+    }
+
+    /** Tells the organizer by e-mail, in their language. A mail failure never undoes the action. */
+    private function mailOrganizer(Payout $payout, string $status): void
+    {
+        $user = $payout->organizer?->user;
+        if (! $user?->email) {
+            return;
+        }
+        try {
+            Mail::to($user->email)->queue(new PayoutUpdate($payout, $status, $user->locale));
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 
     private function transition(int $id, array $from, callable $apply): Payout

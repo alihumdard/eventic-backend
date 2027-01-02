@@ -3,16 +3,19 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Mail\PayoutUpdate;
 use App\Models\AuditLog;
 use App\Models\Event;
 use App\Models\Order;
 use App\Models\Organizer;
 use App\Models\Payout;
 use App\Models\Setting;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -156,6 +159,14 @@ class OrganizerPayoutController extends Controller
             ]);
         });
         AuditLog::record('payout.requested', $payout, ['amount' => $payout->amount, 'method' => $payout->method]);
+
+        // The super admins approve payouts (N1): tell them a request is waiting.
+        try {
+            User::where('role', 'super_admin')->where('status', 'active')->get(['email', 'locale'])
+                ->each(fn (User $admin) => Mail::to($admin->email)->queue(new PayoutUpdate($payout, 'requested', $admin->locale)));
+        } catch (\Throwable $e) {
+            report($e);
+        }
 
         return response()->json(['data' => $this->payoutData($payout), 'message' => __('payouts.requested')], 201);
     }
