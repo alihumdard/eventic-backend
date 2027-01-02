@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\CheckoutController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\OrganizerAttendeeController;
 use App\Http\Controllers\Api\V1\OrganizerDashboardController;
 use App\Http\Controllers\Api\V1\OrganizerEventController;
 use App\Http\Controllers\Api\V1\OrganizerOrderController;
@@ -90,7 +91,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('orders', [OrganizerOrderController::class, 'index']);
         Route::get('orders/export', [OrganizerOrderController::class, 'export'])->middleware('throttle:10,1,orders-export');
         Route::get('orders/{reference}', [OrganizerOrderController::class, 'show']);
-        // Week 4: attendees, reports, payouts, staff
+        // Screen 29: attendees (one per ticket), detail with scans, CSV export.
+        Route::get('attendees', [OrganizerAttendeeController::class, 'index']);
+        Route::get('attendees/export', [OrganizerAttendeeController::class, 'export'])->middleware('throttle:10,1,attendees-export');
+        Route::get('attendees/{code}', [OrganizerAttendeeController::class, 'show'])->where('code', '[A-Za-z0-9]{6,20}');
+        // Week 4: reports, payouts, staff
     });
 
     Route::middleware('role:box_office')->prefix('pos')->group(function () {
